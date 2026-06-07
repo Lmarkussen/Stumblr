@@ -39,6 +39,10 @@ The current MVP targets Chrome Manifest V3 and uses only plain JavaScript, HTML,
 15. Add many seed domains to blocked domains, click **Stumble**, and confirm the popup reports that no unblocked seed sites are available instead of throwing an error.
 16. Test from a Chrome internal page such as `chrome://extensions` and confirm feedback actions fail gracefully with a visible popup message.
 
+## Feedback behavior
+
+Thumbs up, thumbs down, and block domain target the current active tab first when its URL is `http://` or `https://`. If Chrome cannot expose a rateable active tab URL, Stumblr falls back to the stored last stumbled URL. The popup shows the current feedback target before you click a feedback button.
+
 ## RSS Manual Testing
 
 1. Open `chrome://extensions` and reload Stumblr after changing source code.
