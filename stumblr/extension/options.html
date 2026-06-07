@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Stumblr Options</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="options-layout">
+      <header class="page-header">
+        <h1>Stumblr Options</h1>
+        <p class="muted">Preferences are stored only in this browser.</p>
+      </header>
+
+      <form id="optionsForm" class="settings-form">
+        <section class="section">
+          <h2>Interests</h2>
+          <div id="interestCheckboxes" class="checkbox-grid"></div>
+        </section>
+
+        <section class="section">
+          <label class="field-label" for="chaos">Chaos: <span id="chaosValue">35</span></label>
+          <input id="chaos" name="chaos" type="range" min="0" max="100" step="1">
+        </section>
+
+        <section class="section">
+          <label class="field-label" for="blockedDomains">Blocked domains</label>
+          <textarea id="blockedDomains" name="blockedDomains" rows="8" spellcheck="false" placeholder="example.com&#10;subdomain.example.org"></textarea>
+        </section>
+
+        <section class="section saved-state">
+          <h2>Saved state</h2>
+          <dl class="state-grid">
+            <div>
+              <dt>Interests</dt>
+              <dd id="savedInterests">-</dd>
+            </div>
+            <div>
+              <dt>Chaos</dt>
+              <dd id="savedChaos">-</dd>
+            </div>
+            <div>
+              <dt>Blocked</dt>
+              <dd id="savedBlocked">-</dd>
+            </div>
+            <div>
+              <dt>Visited</dt>
+              <dd id="savedVisited">-</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="section">
+          <h2>Import / export</h2>
+          <div class="form-actions">
+            <button id="exportButton" type="button">Export settings JSON</button>
+          </div>
+          <label class="field-label import-label" for="settingsJson">Import settings JSON</label>
+          <textarea id="settingsJson" name="settingsJson" rows="10" spellcheck="false" placeholder="{&#10;  &quot;interests&quot;: [&quot;programming&quot;],&#10;  &quot;chaos&quot;: 35&#10;}"></textarea>
+          <div class="form-actions import-actions">
+            <button id="importButton" type="button">Import settings JSON</button>
+          </div>
+        </section>
+
+        <p id="status" class="muted" role="status"></p>
+
+        <div class="form-actions">
+          <button id="saveButton" class="primary" type="submit">Save settings</button>
+          <button id="resetButton" type="button">Reset settings</button>
+        </div>
+      </form>
+    </main>
+
+    <script src="options.js"></script>
+  </body>
+</html>

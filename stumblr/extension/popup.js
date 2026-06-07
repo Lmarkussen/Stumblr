@@ -1,0 +1,124 @@
+const DEFAULT_SETTINGS = {
+  interests: ["programming", "linux", "security", "open-source"],
+  chaos: 35,
+  blockedDomains: [],
+  visitedUrls: [],
+  likedUrls: [],
+  dislikedUrls: [],
+  domainScores: {},
+  lastStumble: null
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+  bindPopupActions();
+  renderPopupState();
+});
+
+function bindPopupActions() {
+  document.getElementById("stumbleButton").addEventListener("click", () => sendAction("STUMBLE"));
+  document.getElementById("likeButton").addEventListener("click", () => sendAction("RATE_CURRENT_TAB", { value: 1 }));
+  document.getElementById("dislikeButton").addEventListener("click", () => sendAction("RATE_CURRENT_TAB", { value: -1 }));
+  document.getElementById("blockButton").addEventListener("click", () => sendAction("BLOCK_CURRENT_DOMAIN"));
+  document.getElementById("optionsButton").addEventListener("click", openOptions);
+}
+
+async function renderPopupState() {
+  const settings = await chrome.storage.local.get(DEFAULT_SETTINGS);
+  const interests = Array.isArray(settings.interests) && settings.interests.length
+    ? settings.interests
+    : DEFAULT_SETTINGS.interests;
+  renderInterests(interests);
+  renderLastStumble(settings.lastStumble);
+}
+
+function renderInterests(interests) {
+  const container = document.getElementById("interests");
+
+  container.textContent = "";
+
+  for (const interest of interests) {
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = interest;
+    container.appendChild(tag);
+  }
+}
+
+function renderLastStumble(lastStumble) {
+  const hasLastStumble = lastStumble?.url;
+  document.getElementById("lastStumbleEmpty").hidden = hasLastStumble;
+  document.getElementById("lastStumbleDetails").hidden = !hasLastStumble;
+  document.getElementById("lastStumbleTime").textContent = hasLastStumble
+    ? formatSelectedAt(lastStumble.selectedAt)
+    : "";
+
+  if (!hasLastStumble) {
+    return;
+  }
+
+  document.getElementById("lastStumbleTitle").textContent = lastStumble.title || "Untitled page";
+
+  const urlLink = document.getElementById("lastStumbleUrl");
+  urlLink.href = lastStumble.url;
+  urlLink.textContent = lastStumble.url;
+
+  const tags = document.getElementById("lastStumbleTags");
+  tags.textContent = "";
+  for (const tagText of Array.isArray(lastStumble.tags) ? lastStumble.tags : []) {
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = tagText;
+    tags.appendChild(tag);
+  }
+
+  document.getElementById("lastStumbleReason").textContent = lastStumble.reason || "Selected from the local seed list.";
+}
+
+async function sendAction(type, payload = {}) {
+  setStatus("Working...");
+  setButtonsDisabled(true);
+
+  try {
+    const response = await chrome.runtime.sendMessage({ type, ...payload });
+    setStatus(response?.message || "Done.", response?.ok === false ? "error" : "success");
+  } catch (error) {
+    setStatus("Stumblr could not complete that action.", "error");
+  } finally {
+    setButtonsDisabled(false);
+    renderPopupState();
+  }
+}
+
+function openOptions() {
+  if (chrome.runtime.openOptionsPage) {
+    chrome.runtime.openOptionsPage();
+    return;
+  }
+
+  chrome.tabs.create({ url: chrome.runtime.getURL("options.html") });
+}
+
+function setStatus(message, tone = "info") {
+  const status = document.getElementById("status");
+  status.textContent = message;
+  status.dataset.tone = tone;
+}
+
+function setButtonsDisabled(disabled) {
+  for (const button of document.querySelectorAll("button")) {
+    button.disabled = disabled;
+  }
+}
+
+function formatSelectedAt(value) {
+  if (!value) {
+    return "";
+  }
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
+
+  return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}

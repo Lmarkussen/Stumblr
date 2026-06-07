@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Stumblr</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body class="popup">
+    <main class="panel">
+      <header class="header">
+        <div>
+          <h1>Stumblr</h1>
+          <p class="subtitle">Local discovery, no accounts.</p>
+        </div>
+      </header>
+
+      <p id="status" class="status-message" role="status">Ready to stumble.</p>
+
+      <section class="section last-stumble">
+        <div class="section-heading">
+          <h2>Last stumble</h2>
+          <span id="lastStumbleTime" class="meta"></span>
+        </div>
+        <p id="lastStumbleEmpty" class="muted">No stumble yet.</p>
+        <div id="lastStumbleDetails" class="last-stumble-details" hidden>
+          <h3 id="lastStumbleTitle"></h3>
+          <a id="lastStumbleUrl" class="url-line" href="#" target="_blank" rel="noreferrer"></a>
+          <div id="lastStumbleTags" class="tag-list compact"></div>
+          <p id="lastStumbleReason" class="why"></p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-heading">
+          <h2>Interests</h2>
+        </div>
+        <div id="interests" class="tag-list"></div>
+      </section>
+
+      <section class="button-grid">
+        <button id="stumbleButton" class="primary" type="button">Stumble</button>
+        <button id="likeButton" type="button">Thumbs up</button>
+        <button id="dislikeButton" type="button">Thumbs down</button>
+        <button id="blockButton" type="button">Block this domain</button>
+      </section>
+
+      <button id="optionsButton" class="link-button" type="button">Options</button>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

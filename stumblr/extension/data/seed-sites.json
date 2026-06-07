@@ -1,0 +1,234 @@
+{
+  "sites": [
+    {
+      "title": "Wikipedia Random Article",
+      "url": "https://en.wikipedia.org/wiki/Special:Random",
+      "tags": ["history", "science", "weird-web"]
+    },
+    {
+      "title": "Hacker News",
+      "url": "https://news.ycombinator.com/",
+      "tags": ["programming", "open-source", "science"]
+    },
+    {
+      "title": "Lobsters",
+      "url": "https://lobste.rs/",
+      "tags": ["programming", "security", "open-source"]
+    },
+    {
+      "title": "OWASP Top Ten",
+      "url": "https://owasp.org/www-project-top-ten/",
+      "tags": ["security", "programming", "open-source"]
+    },
+    {
+      "title": "OWASP Cheat Sheet Series",
+      "url": "https://cheatsheetseries.owasp.org/",
+      "tags": ["security", "programming", "open-source"]
+    },
+    {
+      "title": "Arch Wiki",
+      "url": "https://wiki.archlinux.org/",
+      "tags": ["linux", "open-source", "programming"]
+    },
+    {
+      "title": "Linux Kernel Documentation",
+      "url": "https://docs.kernel.org/",
+      "tags": ["linux", "programming", "open-source"]
+    },
+    {
+      "title": "Linux From Scratch",
+      "url": "https://www.linuxfromscratch.org/lfs/",
+      "tags": ["linux", "programming", "open-source"]
+    },
+    {
+      "title": "The Linux Documentation Project",
+      "url": "https://tldp.org/",
+      "tags": ["linux", "open-source", "retro"]
+    },
+    {
+      "title": "LWN",
+      "url": "https://lwn.net/",
+      "tags": ["linux", "programming", "open-source"]
+    },
+    {
+      "title": "Opensource.com",
+      "url": "https://opensource.com/",
+      "tags": ["open-source", "linux", "programming"]
+    },
+    {
+      "title": "Free Software Foundation",
+      "url": "https://www.fsf.org/",
+      "tags": ["open-source", "history", "programming"]
+    },
+    {
+      "title": "Open Source Initiative",
+      "url": "https://opensource.org/",
+      "tags": ["open-source", "programming", "history"]
+    },
+    {
+      "title": "GNU Project",
+      "url": "https://www.gnu.org/",
+      "tags": ["open-source", "linux", "history"]
+    },
+    {
+      "title": "Krebs on Security",
+      "url": "https://krebsonsecurity.com/",
+      "tags": ["security", "osint"]
+    },
+    {
+      "title": "Schneier on Security",
+      "url": "https://www.schneier.com/",
+      "tags": ["security", "history"]
+    },
+    {
+      "title": "Trail of Bits Blog",
+      "url": "https://blog.trailofbits.com/",
+      "tags": ["security", "programming", "open-source"]
+    },
+    {
+      "title": "Google Project Zero",
+      "url": "https://googleprojectzero.blogspot.com/",
+      "tags": ["security", "programming"]
+    },
+    {
+      "title": "PortSwigger Research",
+      "url": "https://portswigger.net/research",
+      "tags": ["security", "programming"]
+    },
+    {
+      "title": "NCC Group Research",
+      "url": "https://research.nccgroup.com/",
+      "tags": ["security", "programming"]
+    },
+    {
+      "title": "Cloudflare Blog",
+      "url": "https://blog.cloudflare.com/",
+      "tags": ["security", "programming", "science"]
+    },
+    {
+      "title": "Citizen Lab",
+      "url": "https://citizenlab.ca/",
+      "tags": ["security", "osint", "science"]
+    },
+    {
+      "title": "Bellingcat",
+      "url": "https://www.bellingcat.com/",
+      "tags": ["osint", "history", "science"]
+    },
+    {
+      "title": "OSINT Framework",
+      "url": "https://osintframework.com/",
+      "tags": ["osint", "security", "open-source"]
+    },
+    {
+      "title": "Internet Archive",
+      "url": "https://archive.org/",
+      "tags": ["retro", "history", "weird-web"]
+    },
+    {
+      "title": "The Public Domain Review",
+      "url": "https://publicdomainreview.org/",
+      "tags": ["history", "science", "weird-web"]
+    },
+    {
+      "title": "Low-Tech Magazine",
+      "url": "https://solar.lowtechmagazine.com/",
+      "tags": ["science", "history", "weird-web"]
+    },
+    {
+      "title": "Nautilus",
+      "url": "https://nautil.us/",
+      "tags": ["science", "history"]
+    },
+    {
+      "title": "Quanta Magazine",
+      "url": "https://www.quantamagazine.org/",
+      "tags": ["science", "programming"]
+    },
+    {
+      "title": "NASA Science",
+      "url": "https://science.nasa.gov/",
+      "tags": ["science", "history"]
+    },
+    {
+      "title": "Smithsonian Magazine History",
+      "url": "https://www.smithsonianmag.com/history/",
+      "tags": ["history", "science"]
+    },
+    {
+      "title": "Atlas Obscura",
+      "url": "https://www.atlasobscura.com/",
+      "tags": ["weird-web", "history", "science"]
+    },
+    {
+      "title": "The Useless Web",
+      "url": "https://theuselessweb.com/",
+      "tags": ["weird-web", "retro"]
+    },
+    {
+      "title": "Neocities",
+      "url": "https://neocities.org/browse",
+      "tags": ["weird-web", "retro", "open-source"]
+    },
+    {
+      "title": "Wiby",
+      "url": "https://wiby.me/",
+      "tags": ["weird-web", "retro"]
+    },
+    {
+      "title": "Marginalia Search",
+      "url": "https://search.marginalia.nu/",
+      "tags": ["weird-web", "programming", "open-source"]
+    },
+    {
+      "title": "Computer History Museum",
+      "url": "https://computerhistory.org/blog/",
+      "tags": ["retro", "history", "programming"]
+    },
+    {
+      "title": "Bitsavers",
+      "url": "http://bitsavers.org/",
+      "tags": ["retro", "history", "programming"]
+    },
+    {
+      "title": "Vintage Computer Federation",
+      "url": "https://vcfed.org/",
+      "tags": ["retro", "history"]
+    },
+    {
+      "title": "Textfiles",
+      "url": "http://textfiles.com/",
+      "tags": ["retro", "weird-web", "history"]
+    },
+    {
+      "title": "ACM Queue",
+      "url": "https://queue.acm.org/",
+      "tags": ["programming", "science", "history"]
+    },
+    {
+      "title": "Papers We Love",
+      "url": "https://paperswelove.org/",
+      "tags": ["programming", "science", "open-source"]
+    },
+    {
+      "title": "SQLite Documentation",
+      "url": "https://www.sqlite.org/docs.html",
+      "tags": ["programming", "open-source"]
+    },
+    {
+      "title": "The Architecture of Open Source Applications",
+      "url": "https://aosabook.org/en/",
+      "tags": ["programming", "open-source", "history"]
+    },
+    {
+      "title": "MDN Web Docs",
+      "url": "https://developer.mozilla.org/en-US/",
+      "tags": ["programming", "open-source"]
+    },
+    {
+      "title": "Exploratorium",
+      "url": "https://www.exploratorium.edu/explore",
+      "tags": ["science", "weird-web"]
+    }
+  ]
+}

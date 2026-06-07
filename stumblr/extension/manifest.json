@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Stumblr",
+  "description": "A local-only StumbleUpon-like browser extension for semi-random interesting webpages.",
+  "version": "0.1.0",
+  "action": {
+    "default_title": "Stumblr",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_page": "options.html",
+  "permissions": [
+    "storage",
+    "activeTab"
+  ]
+}
