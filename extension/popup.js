@@ -10,7 +10,8 @@ const DEFAULT_SETTINGS = {
   sourceStates: {},
   feedCache: {},
   lastFeedRefreshAt: "",
-  feedCacheTtlMs: 6 * 60 * 60 * 1000
+  feedCacheTtlMs: 6 * 60 * 60 * 1000,
+  allowOffTopicFallback: false
 };
 
 document.addEventListener("DOMContentLoaded", () => {

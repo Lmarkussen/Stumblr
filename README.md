@@ -106,6 +106,12 @@ Additional available interests:
 
 NSFW is opt-in. Stumblr does not include explicit default sources. Future NSFW-tagged sources must remain disabled by default and are only eligible when the NSFW interest is enabled.
 
+Selected interests are a strong filter. Stumblr first removes invalid, blocked, disabled, internal, and unsupported URLs, then keeps only candidates tagged with at least one selected interest. Chaos only randomizes within that filtered pool.
+
+The Options page includes **Allow off-topic fallback when no matches exist**. It is disabled by default. When disabled, Stumblr will show a clear message instead of opening unrelated pages. When enabled, unrelated fallback is only used after no matching candidates exist.
+
+If NSFW is the only selected interest and there are no configured NSFW sources, Stumblr reports that no NSFW sources are configured. The default source list contains no explicit NSFW sources.
+
 ## RSS Manual Testing
 
 1. Open `chrome://extensions` and reload Stumblr after changing source code.
@@ -171,6 +177,7 @@ Low chaos favors weighted matches. High chaos increases the chance of ignoring w
 ## Roadmap
 
 - More seed packs and optional import/export.
+- Custom source management, including user-provided NSFW sources that remain local and opt-in.
 - Per-interest enable/disable counts and better local explainability.
 - Better duplicate handling across related URLs.
 - Keyboard shortcuts.
@@ -188,3 +195,12 @@ The MVP keeps browser calls isolated and simple so it can be ported to Firefox l
 ## Backend later
 
 There is no backend in this MVP. A future backend could host signed seed packs or community-curated lists, but user preferences, feedback, and browsing behavior should remain local by default.
+
+## Interest Filtering Tests
+
+- Select only `linux`: Stumblr should only open Linux-tagged content.
+- Select only `funny`: Stumblr should only open funny, meme, or weird-web humor content.
+- Select only `nsfw`: Stumblr should show `No NSFW sources are configured. Add your own NSFW sources in Options.` unless NSFW sources exist.
+- Select `funny` plus `nsfw`: Stumblr should return funny and/or configured NSFW only, not Linux or space unless those tags are also selected.
+- Disable all interests: Stumblr should restore/use the default interests.
+- Enable off-topic fallback: unrelated fallback is allowed only when no matches exist.

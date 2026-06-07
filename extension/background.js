@@ -52,7 +52,8 @@ const DEFAULT_SETTINGS = {
   sourceStates: {},
   feedCache: {},
   lastFeedRefreshAt: "",
-  feedCacheTtlMs: 6 * 60 * 60 * 1000
+  feedCacheTtlMs: 6 * 60 * 60 * 1000,
+  allowOffTopicFallback: false
 };
 
 const MAX_HISTORY_ITEMS = 250;
@@ -121,7 +122,8 @@ function normalizeSettings(settings) {
     sourceStates: normalizeSourceStates(settings.sourceStates),
     feedCache: normalizeFeedCache(settings.feedCache),
     lastFeedRefreshAt: typeof settings.lastFeedRefreshAt === "string" ? settings.lastFeedRefreshAt : "",
-    feedCacheTtlMs: clampNumber(settings.feedCacheTtlMs, 60 * 1000, 24 * 60 * 60 * 1000, DEFAULT_SETTINGS.feedCacheTtlMs)
+    feedCacheTtlMs: clampNumber(settings.feedCacheTtlMs, 60 * 1000, 24 * 60 * 60 * 1000, DEFAULT_SETTINGS.feedCacheTtlMs),
+    allowOffTopicFallback: settings.allowOffTopicFallback === true
   };
 }
 
@@ -134,10 +136,11 @@ async function stumble() {
   }
 
   const sites = await loadSeedSites();
-  const candidates = buildCandidates(sites, settings);
+  const result = buildCandidatePool(sites, settings);
+  const candidates = result.candidates;
 
   if (!candidates.length) {
-    return { ok: false, message: "No unblocked seed sites are available." };
+    return { ok: false, message: result.message };
   }
 
   const selected = pickWeightedCandidate(candidates, settings.chaos);
@@ -179,7 +182,7 @@ async function loadSeedSites() {
   }
 }
 
-function buildCandidates(sites, settings) {
+function buildCandidatePool(sites, settings) {
   const blockedDomains = new Set(settings.blockedDomains);
   const recentVisited = new Set(settings.visitedUrls.slice(0, RECENT_VISIT_LIMIT));
   const sources = sites.map(normalizeSource).filter(Boolean);
@@ -190,19 +193,48 @@ function buildCandidates(sites, settings) {
 
   const validSites = [...staticSites, ...feedSites]
     .filter((site) => site?.url && Array.isArray(site.tags))
-    .filter((site) => !isNsfwCandidate(site) || settings.interests.includes("nsfw"))
+    .filter((site) => !sourceIsNsfw(site) || isNsfwAllowed(settings))
     .filter((site) => {
       const domain = domainFromUrl(site.url);
       return domain && !isDomainBlocked(domain, blockedDomains);
     });
 
-  const unvisited = validSites.filter((site) => !recentVisited.has(site.url));
-  const pool = unvisited.length ? unvisited : validSites;
+  if (!validSites.length) {
+    return {
+      candidates: [],
+      message: "No unblocked seed sites are available."
+    };
+  }
 
-  return pool.map((site) => ({
-    ...site,
-    weight: scoreSite(site, settings)
-  }));
+  if (isNsfwOnly(settings.interests) && !validSites.some(sourceIsNsfw)) {
+    return {
+      candidates: [],
+      message: "No NSFW sources are configured. Add your own NSFW sources in Options."
+    };
+  }
+
+  const matchingSites = validSites.filter((site) => (
+    candidateMatchesSelectedInterests(site, settings.interests)
+  ));
+
+  if (!matchingSites.length && !settings.allowOffTopicFallback) {
+    return {
+      candidates: [],
+      message: noMatchesMessage(sources, settings)
+    };
+  }
+
+  const interestPool = matchingSites.length ? matchingSites : validSites;
+  const unvisited = interestPool.filter((site) => !recentVisited.has(site.url));
+  const pool = unvisited.length ? unvisited : interestPool;
+
+  return {
+    candidates: pool.map((site) => ({
+      ...site,
+      weight: scoreSite(site, settings)
+    })),
+    message: ""
+  };
 }
 
 function scoreSite(site, settings) {
@@ -210,14 +242,35 @@ function scoreSite(site, settings) {
   const matches = settings.interests.filter((interest) => tags.has(interest)).length;
   const domain = domainFromUrl(site.url);
   const domainScore = settings.domainScores[domain] || 0;
-  const interestScore = matches * 6;
+  const interestScore = matches * 20;
   const tagBreadth = Math.min(site.tags.length, 5);
 
   return Math.max(1, 3 + interestScore + tagBreadth + domainScore);
 }
 
-function isNsfwCandidate(site) {
-  return Array.isArray(site.tags) && site.tags.includes("nsfw");
+function isNsfwAllowed(settings) {
+  return settings.interests.includes("nsfw");
+}
+
+function sourceIsNsfw(sourceOrCandidate) {
+  return Array.isArray(sourceOrCandidate.tags) && sourceOrCandidate.tags.includes("nsfw");
+}
+
+function candidateMatchesSelectedInterests(candidate, selectedInterests) {
+  const tags = new Set(candidate.tags || []);
+  return selectedInterests.some((interest) => tags.has(interest));
+}
+
+function isNsfwOnly(interests) {
+  return interests.length === 1 && interests[0] === "nsfw";
+}
+
+function noMatchesMessage(sources, settings) {
+  const hasEnabledFeed = sources.some((source) => (
+    source.type === "rss" && isSourceEnabled(source, settings.sourceStates)
+  ));
+  const suffix = hasEnabledFeed ? " Refresh feeds in Options if you expected RSS/Atom results." : "";
+  return `No matches for selected interests. Try enabling more interests or off-topic fallback.${suffix}`;
 }
 
 function buildFeedCandidates(sources, settings) {

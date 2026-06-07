@@ -56,6 +56,19 @@
 
 9. Use the options page to export settings JSON before testing resets or imports.
 
+## Interest filtering debugging
+
+1. Reload the unpacked extension from `chrome://extensions` after changing source tags or interest logic.
+2. Open Options and confirm **Allow off-topic fallback when no matches exist** is disabled for strict filtering tests.
+3. Select a single interest, save, reopen the popup, and click **Stumble**.
+4. Inspect the last stumble metadata in storage:
+
+   ```js
+   chrome.storage.local.get(["interests", "lastStumble", "allowOffTopicFallback"]).then(console.log)
+   ```
+
+5. If only `nsfw` is selected and no NSFW sources are configured, Stumblr should show a clear no-NSFW-sources message instead of opening unrelated pages.
+
 ## Thumbs up/down or block cannot find a page
 
 If **Thumbs up**, **Thumbs down**, or **Block this domain** reports that no page was found:

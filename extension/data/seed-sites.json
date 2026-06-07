@@ -1055,6 +1055,73 @@
         "books"
       ],
       "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "McSweeney's Internet Tendency",
+      "url": "https://www.mcsweeneys.net/",
+      "tags": [
+        "funny",
+        "books",
+        "weird-web"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "The Hard Times",
+      "url": "https://thehardtimes.net/",
+      "tags": [
+        "funny",
+        "music",
+        "gaming",
+        "news"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "ClickHole",
+      "url": "https://clickhole.com/",
+      "tags": [
+        "funny",
+        "memes",
+        "weird-web"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Awkward Family Photos",
+      "url": "https://awkwardfamilyphotos.com/",
+      "tags": [
+        "funny",
+        "photography",
+        "weird-web"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Clients From Hell",
+      "url": "https://clientsfromhell.net/",
+      "tags": [
+        "funny",
+        "design",
+        "programming"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "The Daily WTF",
+      "url": "https://thedailywtf.com/",
+      "tags": [
+        "funny",
+        "programming",
+        "weird-web"
+      ],
+      "enabled": true
     }
   ]
 }

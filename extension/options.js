@@ -79,7 +79,8 @@ const DEFAULT_SETTINGS = {
   sourceStates: {},
   feedCache: {},
   lastFeedRefreshAt: "",
-  feedCacheTtlMs: 6 * 60 * 60 * 1000
+  feedCacheTtlMs: 6 * 60 * 60 * 1000,
+  allowOffTopicFallback: false
 };
 
 let sources = [];
@@ -156,6 +157,7 @@ async function loadSettings() {
     }
 
     document.getElementById("chaos").value = settings.chaos;
+    document.getElementById("allowOffTopicFallback").checked = settings.allowOffTopicFallback;
     document.getElementById("blockedDomains").value = settings.blockedDomains.join("\n");
     updateChaosValue(settings.chaos);
     renderSources(settings);
@@ -172,6 +174,7 @@ async function saveSettings(event) {
     const interests = [...document.querySelectorAll("input[name='interest']:checked")]
       .map((checkbox) => checkbox.value);
     const chaos = Number(document.getElementById("chaos").value);
+    const allowOffTopicFallback = document.getElementById("allowOffTopicFallback").checked;
     const blockedDomains = normalizeDomains(document.getElementById("blockedDomains").value.split(/\s+/));
     const sourceStates = readSourceStatesFromForm();
     const current = await chrome.storage.local.get(DEFAULT_SETTINGS);
@@ -180,6 +183,7 @@ async function saveSettings(event) {
       ...current,
       interests,
       chaos,
+      allowOffTopicFallback,
       blockedDomains,
       sourceStates
     });
@@ -276,7 +280,8 @@ function normalizeSettings(settings) {
     sourceStates: normalizeSourceStates(settings.sourceStates),
     feedCache: normalizeFeedCache(settings.feedCache),
     lastFeedRefreshAt: typeof settings.lastFeedRefreshAt === "string" ? settings.lastFeedRefreshAt : "",
-    feedCacheTtlMs: clampNumber(settings.feedCacheTtlMs, 60 * 1000, 24 * 60 * 60 * 1000, DEFAULT_SETTINGS.feedCacheTtlMs)
+    feedCacheTtlMs: clampNumber(settings.feedCacheTtlMs, 60 * 1000, 24 * 60 * 60 * 1000, DEFAULT_SETTINGS.feedCacheTtlMs),
+    allowOffTopicFallback: settings.allowOffTopicFallback === true
   };
 }
 

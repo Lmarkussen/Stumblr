@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fixed interest filtering so selected interests are a real candidate filter, with off-topic fallback disabled by default.
 - Improved popup layout so the Stumble and feedback actions are immediately visible.
 - Expanded the local interest list and kept NSFW opt-in with no explicit default sources.
 - Added seed validation for duplicate URLs, tag validity, RSS permissions, and NSFW defaults.
