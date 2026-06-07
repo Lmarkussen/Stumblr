@@ -6,7 +6,11 @@ const DEFAULT_SETTINGS = {
   likedUrls: [],
   dislikedUrls: [],
   domainScores: {},
-  lastStumble: null
+  lastStumble: null,
+  sourceStates: {},
+  feedCache: {},
+  lastFeedRefreshAt: "",
+  feedCacheTtlMs: 6 * 60 * 60 * 1000
 };
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -87,6 +91,14 @@ async function sendAction(type, payload = {}) {
   setButtonsDisabled(true);
 
   try {
+    if (type === "STUMBLE" && window.StumblrFeeds) {
+      try {
+        await window.StumblrFeeds.refreshFeeds();
+      } catch (error) {
+        // Stumbling should still work from static URLs or existing feed cache.
+      }
+    }
+
     const response = await chrome.runtime.sendMessage({ type, ...payload });
     setStatus(response?.message || "Done.", response?.ok === false ? "error" : "success");
   } catch (error) {

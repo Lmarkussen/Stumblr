@@ -14,5 +14,18 @@
   "permissions": [
     "storage",
     "activeTab"
+  ],
+  "host_permissions": [
+    "https://hnrss.org/*",
+    "https://lobste.rs/*",
+    "https://krebsonsecurity.com/*",
+    "https://www.schneier.com/*",
+    "https://blog.trailofbits.com/*",
+    "https://googleprojectzero.blogspot.com/*",
+    "https://portswigger.net/*",
+    "https://research.nccgroup.com/*",
+    "https://www.quantamagazine.org/*",
+    "https://publicdomainreview.org/*",
+    "https://www.atlasobscura.com/*"
   ]
 }

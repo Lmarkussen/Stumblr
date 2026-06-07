@@ -18,7 +18,11 @@ const DEFAULT_SETTINGS = {
   likedUrls: [],
   dislikedUrls: [],
   domainScores: {},
-  lastStumble: null
+  lastStumble: null,
+  sourceStates: {},
+  feedCache: {},
+  lastFeedRefreshAt: "",
+  feedCacheTtlMs: 6 * 60 * 60 * 1000
 };
 
 const MAX_HISTORY_ITEMS = 250;
@@ -78,7 +82,11 @@ function normalizeSettings(settings) {
     likedUrls: normalizeUrls(settings.likedUrls),
     dislikedUrls: normalizeUrls(settings.dislikedUrls),
     domainScores: normalizeDomainScores(settings.domainScores),
-    lastStumble: normalizeLastStumble(settings.lastStumble)
+    lastStumble: normalizeLastStumble(settings.lastStumble),
+    sourceStates: normalizeSourceStates(settings.sourceStates),
+    feedCache: normalizeFeedCache(settings.feedCache),
+    lastFeedRefreshAt: typeof settings.lastFeedRefreshAt === "string" ? settings.lastFeedRefreshAt : "",
+    feedCacheTtlMs: clampNumber(settings.feedCacheTtlMs, 60 * 1000, 24 * 60 * 60 * 1000, DEFAULT_SETTINGS.feedCacheTtlMs)
   };
 }
 
@@ -139,8 +147,13 @@ async function loadSeedSites() {
 function buildCandidates(sites, settings) {
   const blockedDomains = new Set(settings.blockedDomains);
   const recentVisited = new Set(settings.visitedUrls.slice(0, RECENT_VISIT_LIMIT));
+  const sources = sites.map(normalizeSource).filter(Boolean);
+  const staticSites = sources
+    .filter((source) => source.type === "url" && isSourceEnabled(source, settings.sourceStates));
+  const feedSites = buildFeedCandidates(sources, settings)
+    .filter((site) => isSourceEnabled({ type: "rss", url: site.sourceUrl, enabled: true }, settings.sourceStates));
 
-  const validSites = sites
+  const validSites = [...staticSites, ...feedSites]
     .filter((site) => site?.url && Array.isArray(site.tags))
     .filter((site) => {
       const domain = domainFromUrl(site.url);
@@ -167,22 +180,42 @@ function scoreSite(site, settings) {
   return Math.max(1, 3 + interestScore + tagBreadth + domainScore);
 }
 
+function buildFeedCandidates(sources, settings) {
+  const enabledFeedUrls = new Set(sources
+    .filter((source) => source.type === "rss" && isSourceEnabled(source, settings.sourceStates))
+    .map((source) => source.url));
+
+  return Object.values(settings.feedCache)
+    .filter((entry) => enabledFeedUrls.has(entry.sourceUrl))
+    .flatMap((entry) => entry.items.map((item) => ({
+      name: item.title || entry.sourceName || item.url,
+      title: item.title || entry.sourceName || item.url,
+      url: item.url,
+      tags: item.tags,
+      sourceType: "rss",
+      sourceName: entry.sourceName,
+      sourceUrl: entry.sourceUrl
+    })));
+}
+
 function buildLastStumble(site, settings) {
   const matchingTags = site.tags.filter((tag) => settings.interests.includes(tag));
   const domain = domainFromUrl(site.url);
   const domainScore = settings.domainScores[domain] || 0;
 
   return {
-    title: site.title || "",
+    title: site.title || site.name || "",
     url: site.url,
     tags: site.tags,
-    reason: explainSelection(matchingTags, domainScore, settings.chaos),
+    reason: explainSelection(matchingTags, domainScore, settings.chaos, site.sourceType),
     selectedAt: new Date().toISOString()
   };
 }
 
-function explainSelection(matchingTags, domainScore, chaos) {
+function explainSelection(matchingTags, domainScore, chaos, sourceType) {
   const parts = [];
+
+  parts.push(sourceType === "rss" ? "from cached RSS/Atom feed" : "from static source list");
 
   if (matchingTags.length) {
     parts.push(`matched ${matchingTags.join(", ")}`);
@@ -305,6 +338,37 @@ function normalizeDomains(domains) {
     .filter(Boolean));
 }
 
+function normalizeSource(source) {
+  if (!source || typeof source !== "object") {
+    return null;
+  }
+
+  const type = source.type === "rss" ? "rss" : "url";
+  const url = normalizeUrl(source.url);
+  if (!url) {
+    return null;
+  }
+
+  return {
+    type,
+    name: typeof source.name === "string" && source.name.trim() ? source.name.trim() : url,
+    title: typeof source.title === "string" && source.title.trim() ? source.title.trim() : "",
+    url,
+    tags: arrayOrDefault(source.tags, []).filter((tag) => INTERESTS.includes(tag)),
+    enabled: source.enabled !== false,
+    sourceType: type === "rss" ? "rss" : "url"
+  };
+}
+
+function sourceKey(source) {
+  return `${source.type}:${source.url}`;
+}
+
+function isSourceEnabled(source, sourceStates) {
+  const key = sourceKey(source);
+  return typeof sourceStates[key] === "boolean" ? sourceStates[key] : source.enabled !== false;
+}
+
 function normalizeDomainInput(value) {
   const input = String(value).trim().toLowerCase();
   if (!input) {
@@ -368,6 +432,71 @@ function normalizeDomainScores(scores) {
       clampNumber(score, -25, 25, 0)
     ])
     .filter(([domain]) => Boolean(domain)));
+}
+
+function normalizeSourceStates(sourceStates) {
+  if (!sourceStates || typeof sourceStates !== "object" || Array.isArray(sourceStates)) {
+    return {};
+  }
+
+  return Object.fromEntries(Object.entries(sourceStates)
+    .filter(([key, value]) => (
+      typeof key === "string" &&
+      (key.startsWith("url:") || key.startsWith("rss:")) &&
+      typeof value === "boolean"
+    )));
+}
+
+function normalizeFeedCache(feedCache) {
+  if (!feedCache || typeof feedCache !== "object" || Array.isArray(feedCache)) {
+    return {};
+  }
+
+  return Object.fromEntries(Object.values(feedCache)
+    .map(normalizeFeedCacheEntry)
+    .filter(Boolean)
+    .map((entry) => [entry.sourceUrl, entry]));
+}
+
+function normalizeFeedCacheEntry(entry) {
+  if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+    return null;
+  }
+
+  const sourceUrl = normalizeUrl(entry.sourceUrl);
+  if (!sourceUrl) {
+    return null;
+  }
+
+  return {
+    sourceUrl,
+    sourceName: typeof entry.sourceName === "string" ? entry.sourceName : sourceUrl,
+    fetchedAt: typeof entry.fetchedAt === "string" ? entry.fetchedAt : "",
+    error: typeof entry.error === "string" ? entry.error : "",
+    items: arrayOrDefault(entry.items, [])
+      .map(normalizeFeedItem)
+      .filter(Boolean)
+      .slice(0, 25)
+  };
+}
+
+function normalizeFeedItem(item) {
+  if (!item || typeof item !== "object" || Array.isArray(item)) {
+    return null;
+  }
+
+  const url = normalizeUrl(item.url);
+  if (!url) {
+    return null;
+  }
+
+  return {
+    title: typeof item.title === "string" ? item.title : "",
+    url,
+    tags: arrayOrDefault(item.tags, []).filter((tag) => INTERESTS.includes(tag)),
+    sourceType: "rss",
+    sourceName: typeof item.sourceName === "string" ? item.sourceName : ""
+  };
 }
 
 function normalizeLastStumble(lastStumble) {

@@ -25,6 +25,15 @@
         </section>
 
         <section class="section">
+          <h2>Sources</h2>
+          <div class="source-toolbar">
+            <button id="refreshFeedsButton" type="button">Refresh feeds now</button>
+            <span id="lastFeedRefresh" class="meta">Never refreshed</span>
+          </div>
+          <div id="sourceList" class="source-list"></div>
+        </section>
+
+        <section class="section">
           <label class="field-label" for="blockedDomains">Blocked domains</label>
           <textarea id="blockedDomains" name="blockedDomains" rows="8" spellcheck="false" placeholder="example.com&#10;subdomain.example.org"></textarea>
         </section>
@@ -72,6 +81,7 @@
       </form>
     </main>
 
+    <script src="feed-utils.js"></script>
     <script src="options.js"></script>
   </body>
 </html>
