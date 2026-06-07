@@ -75,51 +75,33 @@ Find Stumblr, assign a shortcut to the stumble command, then reload the unpacked
 
 ## Interests
 
-Default interests remain:
+Default interests:
 
 - security
+- pentesting
 - programming
 - linux
+- open-source
 - weird-web
 - history
 - science
 - retro
 - osint
-- open-source
 
-Additional available interests:
+The expanded taxonomy is grouped in Options:
 
-- funny
-- memes
-- art
-- music
-- movies
-- gaming
-- books
-- philosophy
-- psychology
-- health
-- fitness
-- food
-- travel
-- photography
-- design
-- diy
-- electronics
-- privacy
-- crypto
-- finance
-- startups
-- ai
-- space
-- nature
-- politics
-- news
-- sports
-- true-crime
-- paranormal
+- **Security & Hacking**: security, pentesting, red-team, blue-team, active-directory, web-security, appsec, cloud-security, malware-analysis, reverse-engineering, exploit-dev, vulnerability-research, ctf, bug-bounty, osint, threat-intel, forensics, incident-response, privacy, cryptography, social-engineering
+- **Infrastructure & Systems**: linux, networking, sysadmin, devops, kubernetes, docker, homelab, self-hosting, hardware, radio, ham-radio, electronics, terminal
+- **Programming & Tech**: programming, go, python, rust, javascript, databases, sqlite, cli-tools, open-source, ai, machine-learning, startups, crypto
+- **Culture & Internet**: funny, memes, art, music, movies, gaming, books, philosophy, design, photography
+- **Lifestyle**: psychology, health, fitness, food, travel, diy, sports
+- **Science & Learning**: science, history, space, nature
+- **Current Events**: news, politics, finance
+- **Weird & Retro**: weird-web, retro, true-crime, paranormal
 
-Selected interests are a strong filter. Stumblr first removes invalid, blocked, disabled, internal, and unsupported URLs, then keeps only candidates tagged with at least one selected interest. Chaos only randomizes within that filtered pool.
+Selected interests are a strong filter. Stumblr first removes invalid, blocked, disabled, internal, and unsupported URLs, then keeps only candidates tagged with at least one selected interest. Source tags control discovery: if no enabled source or cached feed item has a selected tag, Stumblr shows a clear no-match message unless off-topic fallback is enabled. Chaos only randomizes within that filtered pool.
+
+Security and pentesting sources are curated for education, research, advisories, writeups, and defensive/offensive methodology. Stumblr does not include exploit kits, malware downloads, illegal marketplaces, or adult sources by default.
 
 Stumblr avoids repeats by storing normalized visited URL keys and a small local `recentStumbles` list. It removes fragments, lowercases hostnames, trims safe trailing slashes, and strips common tracking parameters such as `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content`, `fbclid`, and `gclid` before comparing URLs. Fresh matching URLs are preferred. Repeats happen only when matching sources are exhausted, and then Stumblr prefers older visited URLs over recent ones.
 
@@ -175,6 +157,8 @@ Each source has:
 - `tags`: local interest tags used for scoring
 - `enabled`: default source state
 
+The bundled sources include curated security references such as OWASP, PortSwigger, MITRE ATT&CK, LOLBAS, GTFOBins, PayloadsAllTheThings, HackTricks, The DFIR Report, Malware-Traffic-Analysis.net, CISA KEV, NVD, Google Project Zero, Trail of Bits, SpecterOps, NetSPI, Black Hills Information Security, TrustedSec, Mandiant, Microsoft Security, Elastic Security, Splunk Security, SANS ISC, Assetnote, and Bishop Fox. General technical discovery sources include Awesome Selfhosted, Kubernetes, Docker, Tailscale, Go, Python, Rust, Julia Evans, Raspberry Pi, Adafruit, 512 Pixels, Hackaday, retro computing, weird-web, and humor sources.
+
 ## Feed cache
 
 Feed items are stored in `chrome.storage.local` under `feedCache`. Stumblr avoids refetching the same feed too often with a default cache TTL of 6 hours.
@@ -212,6 +196,8 @@ There is no backend in this MVP. A future backend could host signed seed packs o
 
 - Select only `linux`: Stumblr should only open Linux-tagged content.
 - Select only `funny`: Stumblr should only open funny, meme, or weird-web humor content.
+- Select only `pentesting`: Stumblr should only open pentesting or security-relevant content.
+- Select only `active-directory`: Stumblr should only open AD/security-relevant content.
 - Disable all interests: Stumblr should restore/use the default interests.
 - Enable off-topic fallback: unrelated fallback is allowed only when no matches exist.
 - Click Stumble repeatedly with a narrow interest. Stumblr should prefer fresh matching URLs and only repeat when the matching pool is exhausted.
@@ -223,4 +209,3 @@ There is no backend in this MVP. A future backend could host signed seed packs o
 - Confirm the **Stumble** button is visible without scrolling.
 - Confirm selected interests display correctly as compact chips.
 - Confirm Options uses the same Dracula-style theme.
-- Confirm `nsfw` no longer appears anywhere in built-in interests.

@@ -80,6 +80,27 @@ If the keyboard shortcut does not run Stumblr:
 
 5. Confirm selected interests are the only tags represented in the last stumbled candidate unless off-topic fallback is enabled.
 
+## I selected an interest but get no results
+
+Hard filtering means Stumblr will not open unrelated pages just because the selected tag has no candidates.
+
+1. Open Options and verify at least one enabled source uses the selected tag.
+2. Click **Refresh feeds now** if the selected interest depends on RSS/Atom items.
+3. Enable one or two related interests, such as `security` with `pentesting`, or `linux` with `sysadmin`.
+4. Check blocked domains. A broad block like `github.com` or `owasp.org` can remove many matching sources.
+5. Confirm **Allow off-topic fallback when no matches exist** is disabled or enabled according to the test you are running.
+6. Validate bundled seed tags after editing `seed-sites.json`:
+
+   ```sh
+   node scripts/validate-seeds.js
+   ```
+
+7. Inspect last-stumble metadata and local settings:
+
+   ```js
+   chrome.storage.local.get(["interests", "sourceStates", "blockedDomains", "feedCache", "lastStumble"]).then(console.log)
+   ```
+
 ## Stumblr keeps showing the same pages
 
 Stumblr stores normalized visited URL keys and a bounded `recentStumbles` list in `chrome.storage.local`. It should prefer fresh matching URLs and repeat only when the matching pool is exhausted.

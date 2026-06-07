@@ -20,7 +20,9 @@
         "programming",
         "startups",
         "ai",
+        "machine-learning",
         "open-source",
+        "security",
         "news"
       ],
       "enabled": true
@@ -33,7 +35,9 @@
         "programming",
         "security",
         "linux",
-        "open-source"
+        "open-source",
+        "rust",
+        "go"
       ],
       "enabled": true
     },
@@ -43,8 +47,9 @@
       "url": "https://owasp.org/www-project-top-ten/",
       "tags": [
         "security",
-        "privacy",
-        "programming"
+        "web-security",
+        "appsec",
+        "privacy"
       ],
       "enabled": true
     },
@@ -54,8 +59,9 @@
       "url": "https://cheatsheetseries.owasp.org/",
       "tags": [
         "security",
+        "web-security",
+        "appsec",
         "privacy",
-        "programming",
         "open-source"
       ],
       "enabled": true
@@ -66,8 +72,9 @@
       "url": "https://wiki.archlinux.org/",
       "tags": [
         "linux",
+        "sysadmin",
         "open-source",
-        "programming"
+        "terminal"
       ],
       "enabled": true
     },
@@ -79,7 +86,8 @@
         "linux",
         "programming",
         "open-source",
-        "electronics"
+        "hardware",
+        "sysadmin"
       ],
       "enabled": true
     },
@@ -89,9 +97,10 @@
       "url": "https://www.linuxfromscratch.org/lfs/",
       "tags": [
         "linux",
-        "programming",
+        "sysadmin",
         "open-source",
-        "diy"
+        "diy",
+        "terminal"
       ],
       "enabled": true
     },
@@ -101,8 +110,10 @@
       "url": "https://tldp.org/",
       "tags": [
         "linux",
+        "sysadmin",
         "open-source",
-        "retro"
+        "retro",
+        "terminal"
       ],
       "enabled": true
     },
@@ -114,6 +125,7 @@
         "linux",
         "programming",
         "open-source",
+        "sysadmin",
         "news"
       ],
       "enabled": true
@@ -126,6 +138,7 @@
         "open-source",
         "linux",
         "programming",
+        "sysadmin",
         "diy"
       ],
       "enabled": true
@@ -171,6 +184,7 @@
       "url": "https://krebsonsecurity.com/",
       "tags": [
         "security",
+        "threat-intel",
         "osint",
         "privacy",
         "news"
@@ -184,6 +198,7 @@
       "tags": [
         "security",
         "privacy",
+        "cryptography",
         "politics",
         "history"
       ],
@@ -195,9 +210,11 @@
       "url": "https://blog.trailofbits.com/",
       "tags": [
         "security",
+        "appsec",
+        "vulnerability-research",
+        "reverse-engineering",
         "programming",
-        "open-source",
-        "privacy"
+        "open-source"
       ],
       "enabled": true
     },
@@ -207,8 +224,10 @@
       "url": "https://googleprojectzero.blogspot.com/",
       "tags": [
         "security",
-        "programming",
-        "privacy"
+        "vulnerability-research",
+        "exploit-dev",
+        "reverse-engineering",
+        "programming"
       ],
       "enabled": true
     },
@@ -218,8 +237,10 @@
       "url": "https://portswigger.net/research",
       "tags": [
         "security",
-        "programming",
-        "privacy"
+        "web-security",
+        "appsec",
+        "bug-bounty",
+        "vulnerability-research"
       ],
       "enabled": true
     },
@@ -229,8 +250,10 @@
       "url": "https://research.nccgroup.com/",
       "tags": [
         "security",
-        "programming",
-        "privacy"
+        "vulnerability-research",
+        "reverse-engineering",
+        "appsec",
+        "cryptography"
       ],
       "enabled": true
     },
@@ -240,8 +263,9 @@
       "url": "https://blog.cloudflare.com/",
       "tags": [
         "security",
+        "networking",
+        "cloud-security",
         "programming",
-        "science",
         "privacy"
       ],
       "enabled": true
@@ -253,8 +277,8 @@
       "tags": [
         "security",
         "osint",
-        "science",
         "privacy",
+        "threat-intel",
         "politics"
       ],
       "enabled": true
@@ -280,7 +304,8 @@
         "osint",
         "security",
         "open-source",
-        "privacy"
+        "privacy",
+        "social-engineering"
       ],
       "enabled": true
     },
@@ -345,6 +370,7 @@
       "tags": [
         "science",
         "programming",
+        "machine-learning",
         "space",
         "nature"
       ],
@@ -439,7 +465,7 @@
         "retro",
         "history",
         "programming",
-        "electronics"
+        "hardware"
       ],
       "enabled": true
     },
@@ -451,7 +477,7 @@
         "retro",
         "history",
         "programming",
-        "electronics"
+        "hardware"
       ],
       "enabled": true
     },
@@ -462,6 +488,7 @@
       "tags": [
         "retro",
         "history",
+        "hardware",
         "electronics"
       ],
       "enabled": true
@@ -486,7 +513,8 @@
         "programming",
         "science",
         "history",
-        "ai"
+        "ai",
+        "databases"
       ],
       "enabled": true
     },
@@ -508,6 +536,8 @@
       "url": "https://www.sqlite.org/docs.html",
       "tags": [
         "programming",
+        "databases",
+        "sqlite",
         "open-source"
       ],
       "enabled": true
@@ -530,6 +560,8 @@
       "url": "https://developer.mozilla.org/en-US/",
       "tags": [
         "programming",
+        "javascript",
+        "web-security",
         "open-source",
         "design"
       ],
@@ -555,7 +587,9 @@
         "programming",
         "startups",
         "ai",
+        "machine-learning",
         "open-source",
+        "security",
         "news"
       ],
       "enabled": true
@@ -568,7 +602,9 @@
         "programming",
         "security",
         "linux",
-        "open-source"
+        "open-source",
+        "rust",
+        "go"
       ],
       "enabled": true
     },
@@ -602,9 +638,11 @@
       "url": "https://blog.trailofbits.com/feed/",
       "tags": [
         "security",
+        "appsec",
+        "vulnerability-research",
+        "reverse-engineering",
         "programming",
-        "open-source",
-        "privacy"
+        "open-source"
       ],
       "enabled": true
     },
@@ -614,8 +652,10 @@
       "url": "https://googleprojectzero.blogspot.com/feeds/posts/default",
       "tags": [
         "security",
-        "programming",
-        "privacy"
+        "vulnerability-research",
+        "exploit-dev",
+        "reverse-engineering",
+        "programming"
       ],
       "enabled": true
     },
@@ -625,8 +665,10 @@
       "url": "https://portswigger.net/research/rss",
       "tags": [
         "security",
-        "programming",
-        "privacy"
+        "web-security",
+        "appsec",
+        "bug-bounty",
+        "vulnerability-research"
       ],
       "enabled": true
     },
@@ -636,8 +678,10 @@
       "url": "https://research.nccgroup.com/feed/",
       "tags": [
         "security",
-        "programming",
-        "privacy"
+        "vulnerability-research",
+        "reverse-engineering",
+        "appsec",
+        "cryptography"
       ],
       "enabled": true
     },
@@ -871,6 +915,7 @@
       "tags": [
         "design",
         "programming",
+        "javascript",
         "open-source"
       ],
       "enabled": true
@@ -893,9 +938,11 @@
       "url": "https://hackaday.com/",
       "tags": [
         "electronics",
+        "hardware",
         "diy",
         "programming",
-        "open-source"
+        "open-source",
+        "radio"
       ],
       "enabled": true
     },
@@ -907,7 +954,8 @@
         "privacy",
         "security",
         "politics",
-        "open-source"
+        "open-source",
+        "cryptography"
       ],
       "enabled": true
     },
@@ -1119,7 +1167,550 @@
       "tags": [
         "funny",
         "programming",
+        "weird-web",
+        "javascript"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "PortSwigger Web Security Academy",
+      "url": "https://portswigger.net/web-security",
+      "tags": [
+        "security",
+        "web-security",
+        "appsec",
+        "bug-bounty",
+        "pentesting"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "MITRE ATT&CK",
+      "url": "https://attack.mitre.org/",
+      "tags": [
+        "security",
+        "red-team",
+        "blue-team",
+        "threat-intel",
+        "incident-response"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "LOLBAS",
+      "url": "https://lolbas-project.github.io/",
+      "tags": [
+        "security",
+        "red-team",
+        "active-directory",
+        "pentesting"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "GTFOBins",
+      "url": "https://gtfobins.github.io/",
+      "tags": [
+        "security",
+        "linux",
+        "pentesting",
+        "red-team"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "PayloadsAllTheThings",
+      "url": "https://swisskyrepo.github.io/PayloadsAllTheThings/",
+      "tags": [
+        "security",
+        "pentesting",
+        "web-security",
+        "active-directory",
+        "bug-bounty"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "HackTricks",
+      "url": "https://book.hacktricks.wiki/",
+      "tags": [
+        "security",
+        "pentesting",
+        "red-team",
+        "cloud-security",
+        "active-directory"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "The DFIR Report",
+      "url": "https://thedfirreport.com/",
+      "tags": [
+        "security",
+        "blue-team",
+        "forensics",
+        "incident-response",
+        "threat-intel"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Malware-Traffic-Analysis.net",
+      "url": "https://www.malware-traffic-analysis.net/",
+      "tags": [
+        "security",
+        "malware-analysis",
+        "forensics",
+        "threat-intel"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "CISA Known Exploited Vulnerabilities",
+      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+      "tags": [
+        "security",
+        "vulnerability-research",
+        "threat-intel",
+        "incident-response",
+        "blue-team"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "NVD Recent Vulnerabilities",
+      "url": "https://nvd.nist.gov/vuln/search",
+      "tags": [
+        "security",
+        "vulnerability-research",
+        "threat-intel"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "SpecterOps Blog",
+      "url": "https://posts.specterops.io/",
+      "tags": [
+        "security",
+        "red-team",
+        "active-directory",
+        "cloud-security",
+        "pentesting"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "rss",
+      "name": "SpecterOps Blog RSS",
+      "url": "https://posts.specterops.io/feed",
+      "tags": [
+        "security",
+        "red-team",
+        "active-directory",
+        "cloud-security",
+        "pentesting"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "NetSPI Technical Blog",
+      "url": "https://www.netspi.com/blog/technical-blog/",
+      "tags": [
+        "security",
+        "pentesting",
+        "web-security",
+        "cloud-security",
+        "active-directory"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Black Hills Information Security Blog",
+      "url": "https://www.blackhillsinfosec.com/blog/",
+      "tags": [
+        "security",
+        "pentesting",
+        "red-team",
+        "blue-team",
+        "social-engineering"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Red Siege Blog",
+      "url": "https://redsiege.com/blog/",
+      "tags": [
+        "security",
+        "pentesting",
+        "red-team",
+        "active-directory"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "TrustedSec Blog",
+      "url": "https://trustedsec.com/blog/",
+      "tags": [
+        "security",
+        "pentesting",
+        "red-team",
+        "blue-team",
+        "incident-response"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Mandiant Threat Intelligence",
+      "url": "https://cloud.google.com/blog/topics/threat-intelligence",
+      "tags": [
+        "security",
+        "threat-intel",
+        "incident-response",
+        "malware-analysis",
+        "blue-team"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Microsoft Security Blog",
+      "url": "https://www.microsoft.com/en-us/security/blog/",
+      "tags": [
+        "security",
+        "blue-team",
+        "incident-response",
+        "threat-intel",
+        "cloud-security"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Elastic Security Labs",
+      "url": "https://www.elastic.co/security-labs/",
+      "tags": [
+        "security",
+        "blue-team",
+        "threat-intel",
+        "malware-analysis",
+        "incident-response"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Splunk Security Blog",
+      "url": "https://www.splunk.com/en_us/blog/security.html",
+      "tags": [
+        "security",
+        "blue-team",
+        "incident-response",
+        "threat-intel",
+        "forensics"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "SANS Internet Storm Center",
+      "url": "https://isc.sans.edu/",
+      "tags": [
+        "security",
+        "blue-team",
+        "threat-intel",
+        "incident-response",
+        "forensics"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "rss",
+      "name": "SANS Internet Storm Center RSS",
+      "url": "https://isc.sans.edu/rssfeed_full.xml",
+      "tags": [
+        "security",
+        "blue-team",
+        "threat-intel",
+        "incident-response",
+        "forensics"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Assetnote Research",
+      "url": "https://www.assetnote.io/resources/research",
+      "tags": [
+        "security",
+        "web-security",
+        "appsec",
+        "bug-bounty",
+        "vulnerability-research"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Bishop Fox Blog",
+      "url": "https://bishopfox.com/blog",
+      "tags": [
+        "security",
+        "pentesting",
+        "appsec",
+        "red-team",
+        "cloud-security"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "CTFtime",
+      "url": "https://ctftime.org/",
+      "tags": [
+        "security",
+        "ctf",
+        "reverse-engineering",
+        "cryptography",
+        "exploit-dev"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Crypto 101",
+      "url": "https://www.crypto101.io/",
+      "tags": [
+        "security",
+        "cryptography",
+        "privacy",
+        "programming"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "PentesterLab",
+      "url": "https://pentesterlab.com/",
+      "tags": [
+        "security",
+        "pentesting",
+        "web-security",
+        "appsec",
+        "bug-bounty"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Awesome Selfhosted",
+      "url": "https://awesome-selfhosted.net/",
+      "tags": [
+        "self-hosting",
+        "homelab",
+        "open-source",
+        "sysadmin"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Kubernetes Blog",
+      "url": "https://kubernetes.io/blog/",
+      "tags": [
+        "kubernetes",
+        "devops",
+        "sysadmin",
+        "open-source",
+        "cloud-security"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Docker Blog",
+      "url": "https://www.docker.com/blog/",
+      "tags": [
+        "docker",
+        "devops",
+        "sysadmin",
+        "programming"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Tailscale Blog",
+      "url": "https://tailscale.com/blog/",
+      "tags": [
+        "networking",
+        "self-hosting",
+        "homelab",
+        "sysadmin",
+        "security"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Go Blog",
+      "url": "https://go.dev/blog/",
+      "tags": [
+        "go",
+        "programming",
+        "open-source",
+        "cli-tools"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "rss",
+      "name": "Go Blog Atom",
+      "url": "https://go.dev/blog/feed.atom",
+      "tags": [
+        "go",
+        "programming",
+        "open-source",
+        "cli-tools"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Python Blog",
+      "url": "https://blog.python.org/",
+      "tags": [
+        "python",
+        "programming",
+        "open-source",
+        "machine-learning"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "rss",
+      "name": "Python Blog RSS",
+      "url": "https://blog.python.org/feeds/posts/default",
+      "tags": [
+        "python",
+        "programming",
+        "open-source",
+        "machine-learning"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Rust Blog",
+      "url": "https://blog.rust-lang.org/",
+      "tags": [
+        "rust",
+        "programming",
+        "open-source",
+        "security"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "rss",
+      "name": "Rust Blog RSS",
+      "url": "https://blog.rust-lang.org/feed.xml",
+      "tags": [
+        "rust",
+        "programming",
+        "open-source",
+        "security"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Julia Evans",
+      "url": "https://jvns.ca/",
+      "tags": [
+        "terminal",
+        "cli-tools",
+        "linux",
+        "networking",
+        "programming"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Raspberry Pi News",
+      "url": "https://www.raspberrypi.com/news/",
+      "tags": [
+        "hardware",
+        "electronics",
+        "linux",
+        "diy",
+        "homelab"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Adafruit Blog",
+      "url": "https://blog.adafruit.com/",
+      "tags": [
+        "electronics",
+        "hardware",
+        "diy",
+        "python",
+        "radio"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "512 Pixels",
+      "url": "https://512pixels.net/",
+      "tags": [
+        "retro",
+        "hardware",
+        "history",
         "weird-web"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "ARRL",
+      "url": "https://www.arrl.org/",
+      "tags": [
+        "ham-radio",
+        "radio",
+        "electronics",
+        "hardware"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "RTL-SDR Blog",
+      "url": "https://www.rtl-sdr.com/",
+      "tags": [
+        "radio",
+        "ham-radio",
+        "hardware",
+        "electronics",
+        "diy"
       ],
       "enabled": true
     }

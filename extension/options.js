@@ -1,13 +1,47 @@
 const INTERESTS = [
   "security",
+  "pentesting",
+  "red-team",
+  "blue-team",
+  "active-directory",
+  "web-security",
+  "appsec",
+  "cloud-security",
+  "malware-analysis",
+  "reverse-engineering",
+  "exploit-dev",
+  "vulnerability-research",
+  "ctf",
+  "bug-bounty",
   "programming",
   "linux",
+  "networking",
+  "sysadmin",
+  "devops",
+  "kubernetes",
+  "docker",
+  "homelab",
+  "self-hosting",
+  "hardware",
+  "radio",
+  "ham-radio",
   "weird-web",
   "history",
   "science",
   "retro",
   "osint",
+  "threat-intel",
+  "forensics",
+  "incident-response",
   "open-source",
+  "go",
+  "python",
+  "rust",
+  "javascript",
+  "databases",
+  "sqlite",
+  "cli-tools",
+  "terminal",
   "funny",
   "memes",
   "art",
@@ -26,10 +60,13 @@ const INTERESTS = [
   "diy",
   "electronics",
   "privacy",
+  "cryptography",
+  "social-engineering",
   "crypto",
   "finance",
   "startups",
   "ai",
+  "machine-learning",
   "space",
   "nature",
   "politics",
@@ -41,29 +78,41 @@ const INTERESTS = [
 
 const INTEREST_GROUPS = [
   {
-    name: "Tech",
-    interests: ["security", "programming", "linux", "open-source", "osint", "privacy", "ai", "crypto", "electronics", "startups"]
+    name: "Security & Hacking",
+    interests: ["security", "pentesting", "red-team", "blue-team", "active-directory", "web-security", "appsec", "cloud-security", "malware-analysis", "reverse-engineering", "exploit-dev", "vulnerability-research", "ctf", "bug-bounty", "osint", "threat-intel", "forensics", "incident-response", "privacy", "cryptography", "social-engineering"]
   },
   {
-    name: "Culture",
+    name: "Infrastructure & Systems",
+    interests: ["linux", "networking", "sysadmin", "devops", "kubernetes", "docker", "homelab", "self-hosting", "hardware", "radio", "ham-radio", "electronics", "terminal"]
+  },
+  {
+    name: "Programming & Tech",
+    interests: ["programming", "go", "python", "rust", "javascript", "databases", "sqlite", "cli-tools", "open-source", "ai", "machine-learning", "startups", "crypto"]
+  },
+  {
+    name: "Culture & Internet",
     interests: ["funny", "memes", "art", "music", "movies", "gaming", "books", "philosophy", "design", "photography"]
   },
   {
     name: "Lifestyle",
-    interests: ["psychology", "health", "fitness", "food", "travel", "diy", "nature", "sports"]
+    interests: ["psychology", "health", "fitness", "food", "travel", "diy", "sports"]
   },
   {
-    name: "Weird",
-    interests: ["weird-web", "retro", "history", "science", "space", "true-crime", "paranormal"]
+    name: "Science & Learning",
+    interests: ["science", "history", "space", "nature"]
   },
   {
-    name: "Current events",
+    name: "Current Events",
     interests: ["news", "politics", "finance"]
+  },
+  {
+    name: "Weird & Retro",
+    interests: ["weird-web", "retro", "true-crime", "paranormal"]
   }
 ];
 
 const DEFAULT_SETTINGS = {
-  interests: ["programming", "linux", "security", "open-source"],
+  interests: ["security", "pentesting", "programming", "linux", "open-source", "weird-web", "history", "science", "retro", "osint"],
   chaos: 35,
   blockedDomains: [],
   visitedUrls: [],
