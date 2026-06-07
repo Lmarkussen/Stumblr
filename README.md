@@ -17,14 +17,14 @@ The current MVP targets Chrome Manifest V3 and uses only plain JavaScript, HTML,
 1. Open `chrome://extensions`.
 2. Enable **Developer mode**.
 3. Click **Load unpacked**.
-4. Select the `stumblr/extension` directory.
+4. Select the `extension` directory.
 5. Pin Stumblr to the toolbar and click the extension icon.
 
 ## Manual Testing
 
 1. Open Chrome and go to `chrome://extensions`.
 2. Enable **Developer mode** in the top-right corner.
-3. Click **Load unpacked** and select the `stumblr/extension` directory.
+3. Click **Load unpacked** and select the `extension` directory.
 4. Confirm the extension card appears with no manifest errors.
 5. Pin Stumblr from the Chrome extensions menu.
 6. Open a normal webpage in the active tab, such as `https://example.com/`.
