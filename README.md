@@ -125,6 +125,24 @@ The Options page includes **Allow off-topic fallback when no matches exist**. It
 9. Confirm Stumblr can open either a static URL source or a cached feed item.
 10. Temporarily disable network access or block a feed host, refresh feeds again, and confirm static URL stumbling still works.
 
+## Packaging for Chrome Web Store
+
+Build a release ZIP from the repository root:
+
+```sh
+./scripts/package-extension.sh
+```
+
+Inspect the package before upload:
+
+```sh
+./scripts/inspect-package.sh dist/stumblr-0.1.0-chrome.zip
+```
+
+The ZIP must contain `manifest.json` at the ZIP root, not inside an `extension/` directory. Upload the resulting `dist/stumblr-<version>-chrome.zip` file to the Chrome Developer Dashboard.
+
+The packaging script runs syntax and seed validation first, reads the version from `extension/manifest.json`, and excludes repository docs, scripts, `dist/`, `node_modules/`, Git metadata, and OS temporary files.
+
 ## Privacy model
 
 Stumblr is local-only in this MVP.
