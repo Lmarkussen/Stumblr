@@ -51,7 +51,7 @@ async function respondSafely(action, sendResponse) {
   try {
     sendResponse(await action());
   } catch (error) {
-    sendResponse({ ok: false, message: "Stumblr could not complete that action." });
+    sendResponse({ ok: false, message: error?.message || "Stumblr could not complete that action." });
   }
 }
 
@@ -104,7 +104,13 @@ async function stumble() {
   }
 
   const lastStumble = buildLastStumble(selected, settings);
-  await chrome.tabs.update(activeTab.id, { url: selected.url });
+
+  try {
+    await chrome.tabs.update(activeTab.id, { url: selected.url });
+  } catch (error) {
+    return { ok: false, message: "Stumblr cannot open a stumble from this tab." };
+  }
+
   await recordVisitedUrl(selected.url, settings, lastStumble);
 
   return {
@@ -117,7 +123,8 @@ async function stumble() {
 
 async function loadSeedSites() {
   try {
-    const response = await fetch(chrome.runtime.getURL("data/seed-sites.json"));
+    const seedUrl = chrome.runtime.getURL("data/seed-sites.json");
+    const response = await fetch(seedUrl);
     if (!response.ok) {
       return [];
     }
@@ -222,7 +229,7 @@ async function rateCurrentTab(value) {
   }
 
   const activeTab = await getActiveTab();
-  const url = activeTab?.url;
+  const url = normalizeUrl(activeTab?.url);
   const domain = domainFromUrl(url);
 
   if (!url || !domain) {
@@ -251,7 +258,7 @@ async function rateCurrentTab(value) {
 
 async function blockCurrentDomain() {
   const activeTab = await getActiveTab();
-  const domain = domainFromUrl(activeTab?.url);
+  const domain = domainFromUrl(normalizeUrl(activeTab?.url));
 
   if (!domain) {
     return { ok: false, message: "No blockable domain found." };
@@ -320,7 +327,8 @@ function normalizeHostname(hostname) {
 
 function normalizeUrls(urls) {
   return unique(arrayOrDefault(urls, [])
-    .map((url) => String(url).trim())
+    .map(normalizeUrl)
+    .filter(Boolean)
     .filter((url) => {
       try {
         const parsed = new URL(url);
@@ -330,6 +338,23 @@ function normalizeUrls(urls) {
       }
     }))
     .slice(0, MAX_HISTORY_ITEMS);
+}
+
+function normalizeUrl(value) {
+  const url = String(value || "").trim();
+  if (!url) {
+    return "";
+  }
+
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return "";
+    }
+    return parsed.href;
+  } catch (error) {
+    return "";
+  }
 }
 
 function normalizeDomainScores(scores) {
@@ -350,9 +375,14 @@ function normalizeLastStumble(lastStumble) {
     return null;
   }
 
+  const url = normalizeUrl(lastStumble.url);
+  if (!url) {
+    return null;
+  }
+
   return {
     title: typeof lastStumble.title === "string" ? lastStumble.title : "",
-    url: normalizeUrls([lastStumble.url])[0] || "",
+    url,
     tags: arrayOrDefault(lastStumble.tags, []).filter((tag) => INTERESTS.includes(tag)),
     reason: typeof lastStumble.reason === "string" ? lastStumble.reason : "",
     selectedAt: typeof lastStumble.selectedAt === "string" ? lastStumble.selectedAt : ""

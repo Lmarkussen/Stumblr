@@ -10,8 +10,12 @@ const DEFAULT_SETTINGS = {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
-  bindPopupActions();
-  renderPopupState();
+  try {
+    bindPopupActions();
+    renderPopupState();
+  } catch (error) {
+    setStatus("Popup could not initialize.", "error");
+  }
 });
 
 function bindPopupActions() {
@@ -23,12 +27,16 @@ function bindPopupActions() {
 }
 
 async function renderPopupState() {
-  const settings = await chrome.storage.local.get(DEFAULT_SETTINGS);
-  const interests = Array.isArray(settings.interests) && settings.interests.length
-    ? settings.interests
-    : DEFAULT_SETTINGS.interests;
-  renderInterests(interests);
-  renderLastStumble(settings.lastStumble);
+  try {
+    const settings = await chrome.storage.local.get(DEFAULT_SETTINGS);
+    const interests = Array.isArray(settings.interests) && settings.interests.length
+      ? settings.interests
+      : DEFAULT_SETTINGS.interests;
+    renderInterests(interests);
+    renderLastStumble(settings.lastStumble);
+  } catch (error) {
+    setStatus("Could not load local Stumblr settings.", "error");
+  }
 }
 
 function renderInterests(interests) {

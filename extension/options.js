@@ -22,9 +22,13 @@ const DEFAULT_SETTINGS = {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
-  renderInterestCheckboxes();
-  bindOptionsForm();
-  loadSettings();
+  try {
+    renderInterestCheckboxes();
+    bindOptionsForm();
+    loadSettings();
+  } catch (error) {
+    setStatus("Options could not initialize.");
+  }
 });
 
 function renderInterestCheckboxes() {
@@ -59,52 +63,68 @@ function bindOptionsForm() {
 }
 
 async function loadSettings() {
-  const stored = await chrome.storage.local.get(DEFAULT_SETTINGS);
-  const settings = normalizeSettings(stored);
+  try {
+    const stored = await chrome.storage.local.get(DEFAULT_SETTINGS);
+    const settings = normalizeSettings(stored);
 
-  for (const checkbox of document.querySelectorAll("input[name='interest']")) {
-    checkbox.checked = settings.interests.includes(checkbox.value);
+    for (const checkbox of document.querySelectorAll("input[name='interest']")) {
+      checkbox.checked = settings.interests.includes(checkbox.value);
+    }
+
+    document.getElementById("chaos").value = settings.chaos;
+    document.getElementById("blockedDomains").value = settings.blockedDomains.join("\n");
+    updateChaosValue(settings.chaos);
+    renderSavedState(settings);
+  } catch (error) {
+    setStatus("Could not load local settings.");
   }
-
-  document.getElementById("chaos").value = settings.chaos;
-  document.getElementById("blockedDomains").value = settings.blockedDomains.join("\n");
-  updateChaosValue(settings.chaos);
-  renderSavedState(settings);
 }
 
 async function saveSettings(event) {
   event.preventDefault();
 
-  const interests = [...document.querySelectorAll("input[name='interest']:checked")]
-    .map((checkbox) => checkbox.value);
-  const chaos = Number(document.getElementById("chaos").value);
-  const blockedDomains = normalizeDomains(document.getElementById("blockedDomains").value.split(/\s+/));
-  const current = await chrome.storage.local.get(DEFAULT_SETTINGS);
+  try {
+    const interests = [...document.querySelectorAll("input[name='interest']:checked")]
+      .map((checkbox) => checkbox.value);
+    const chaos = Number(document.getElementById("chaos").value);
+    const blockedDomains = normalizeDomains(document.getElementById("blockedDomains").value.split(/\s+/));
+    const current = await chrome.storage.local.get(DEFAULT_SETTINGS);
 
-  const settings = normalizeSettings({
-    ...current,
-    interests,
-    chaos,
-    blockedDomains
-  });
+    const settings = normalizeSettings({
+      ...current,
+      interests,
+      chaos,
+      blockedDomains
+    });
 
-  await chrome.storage.local.set(settings);
-  renderSavedState(settings);
-  setStatus(`Settings saved: ${settings.interests.length} interests, chaos ${settings.chaos}, ${settings.blockedDomains.length} blocked domains.`);
+    await chrome.storage.local.set(settings);
+    renderSavedState(settings);
+    setStatus(`Settings saved: ${settings.interests.length} interests, chaos ${settings.chaos}, ${settings.blockedDomains.length} blocked domains.`);
+  } catch (error) {
+    setStatus("Could not save local settings.");
+  }
 }
 
 async function resetSettings() {
-  await chrome.storage.local.set({ ...DEFAULT_SETTINGS });
-  await loadSettings();
-  setStatus("Settings reset.");
+  try {
+    await chrome.storage.local.set({ ...DEFAULT_SETTINGS });
+    await loadSettings();
+    setStatus("Settings reset.");
+  } catch (error) {
+    setStatus("Could not reset local settings.");
+  }
 }
 
 async function exportSettings() {
-  const stored = await chrome.storage.local.get(DEFAULT_SETTINGS);
-  const settings = normalizeSettings(stored);
-  document.getElementById("settingsJson").value = JSON.stringify(settings, null, 2);
-  renderSavedState(settings);
-  setStatus("Settings JSON exported to the import/export box.");
+  try {
+    const stored = await chrome.storage.local.get(DEFAULT_SETTINGS);
+    const settings = normalizeSettings(stored);
+    document.getElementById("settingsJson").value = JSON.stringify(settings, null, 2);
+    renderSavedState(settings);
+    setStatus("Settings JSON exported to the import/export box.");
+  } catch (error) {
+    setStatus("Could not export local settings.");
+  }
 }
 
 async function importSettings() {
@@ -118,12 +138,21 @@ async function importSettings() {
     return;
   }
 
-  const current = await chrome.storage.local.get(DEFAULT_SETTINGS);
-  const settings = normalizeSettings({ ...current, ...parsed });
-  await chrome.storage.local.set(settings);
-  await loadSettings();
-  textarea.value = JSON.stringify(settings, null, 2);
-  setStatus(`Settings imported: ${settings.interests.length} interests, chaos ${settings.chaos}, ${settings.blockedDomains.length} blocked domains.`);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    setStatus("Import failed: settings JSON must be an object.");
+    return;
+  }
+
+  try {
+    const current = await chrome.storage.local.get(DEFAULT_SETTINGS);
+    const settings = normalizeSettings({ ...current, ...parsed });
+    await chrome.storage.local.set(settings);
+    await loadSettings();
+    textarea.value = JSON.stringify(settings, null, 2);
+    setStatus(`Settings imported: ${settings.interests.length} interests, chaos ${settings.chaos}, ${settings.blockedDomains.length} blocked domains.`);
+  } catch (error) {
+    setStatus("Could not import local settings.");
+  }
 }
 
 function normalizeSettings(settings) {
@@ -179,7 +208,8 @@ function normalizeUrls(urls) {
   }
 
   return [...new Set(urls
-    .map((url) => String(url).trim())
+    .map(normalizeUrl)
+    .filter(Boolean)
     .filter((url) => {
       try {
         const parsed = new URL(url);
@@ -188,6 +218,23 @@ function normalizeUrls(urls) {
         return false;
       }
     }))].slice(0, 250);
+}
+
+function normalizeUrl(value) {
+  const url = String(value || "").trim();
+  if (!url) {
+    return "";
+  }
+
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return "";
+    }
+    return parsed.href;
+  } catch (error) {
+    return "";
+  }
 }
 
 function normalizeDomainScores(scores) {
@@ -208,9 +255,14 @@ function normalizeLastStumble(lastStumble) {
     return null;
   }
 
+  const url = normalizeUrl(lastStumble.url);
+  if (!url) {
+    return null;
+  }
+
   return {
     title: typeof lastStumble.title === "string" ? lastStumble.title : "",
-    url: normalizeUrls([lastStumble.url])[0] || "",
+    url,
     tags: Array.isArray(lastStumble.tags)
       ? lastStumble.tags.filter((tag) => INTERESTS.includes(tag))
       : [],

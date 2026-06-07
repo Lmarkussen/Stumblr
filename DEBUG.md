@@ -1,0 +1,56 @@
+# Debugging Stumblr
+
+## Load the unpacked extension
+
+1. Open Chrome.
+2. Go to `chrome://extensions`.
+3. Turn on **Developer mode**.
+4. Click **Load unpacked**.
+5. Select the `extension` directory from this repository.
+6. Confirm the Stumblr card appears without manifest errors.
+7. After code changes, return to `chrome://extensions` and click the reload button on the Stumblr card.
+
+## Inspect popup console errors
+
+1. Open `chrome://extensions`.
+2. Find Stumblr and click **Details**.
+3. Open the Stumblr toolbar popup.
+4. Right-click inside the popup and choose **Inspect**.
+5. Use the Console tab in the DevTools window that opens.
+6. Keep the popup open while inspecting. Closing the popup closes its DevTools context.
+
+## Inspect service worker/background errors
+
+1. Open `chrome://extensions`.
+2. Find the Stumblr extension card.
+3. Click the **service worker** link.
+4. Use the Console tab in the DevTools window that opens.
+5. Click **Stumble**, **Thumbs up**, **Thumbs down**, or **Block this domain** from the popup to trigger background behavior.
+6. If the service worker is inactive, click the service worker link again or reload the extension.
+
+## Common Chrome extension debugging steps
+
+1. Reload the extension after changing files.
+2. Check the Stumblr card on `chrome://extensions` for manifest or service worker errors.
+3. Test from a normal `https://` page first. Chrome internal pages such as `chrome://extensions` can block tab updates or feedback.
+4. Open the popup console for UI errors.
+5. Open the service worker console for storage, tab, and seed-loading errors.
+6. Inspect `chrome.storage.local` from the service worker console:
+
+   ```js
+   chrome.storage.local.get(null).then(console.log)
+   ```
+
+7. Clear local extension state when testing defaults:
+
+   ```js
+   chrome.storage.local.clear()
+   ```
+
+8. Confirm the seed file loads from the extension context:
+
+   ```js
+   fetch(chrome.runtime.getURL("data/seed-sites.json")).then((r) => r.json()).then(console.log)
+   ```
+
+9. Use the options page to export settings JSON before testing resets or imports.
