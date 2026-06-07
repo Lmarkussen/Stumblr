@@ -43,6 +43,69 @@ The current MVP targets Chrome Manifest V3 and uses only plain JavaScript, HTML,
 
 Thumbs up, thumbs down, and block domain target the current active tab first when its URL is `http://` or `https://`. If Chrome cannot expose a rateable active tab URL, Stumblr falls back to the stored last stumbled URL. The popup shows the current feedback target before you click a feedback button.
 
+## Popup layout
+
+The popup keeps the main action at the top:
+
+1. Header with Stumblr and the local-only privacy reminder.
+2. Large **Stumble** button.
+3. Feedback buttons for thumbs up, thumbs down, and block domain.
+4. Compact status and feedback-target messages.
+5. Compact last-stumble metadata.
+6. Selected interest chips.
+7. Options button.
+
+Long titles and URLs wrap inside compact panels so the main action stays visible in a normal extension popup.
+
+## Interests
+
+Default interests remain:
+
+- security
+- programming
+- linux
+- weird-web
+- history
+- science
+- retro
+- osint
+- open-source
+
+Additional available interests:
+
+- funny
+- memes
+- nsfw
+- art
+- music
+- movies
+- gaming
+- books
+- philosophy
+- psychology
+- health
+- fitness
+- food
+- travel
+- photography
+- design
+- diy
+- electronics
+- privacy
+- crypto
+- finance
+- startups
+- ai
+- space
+- nature
+- politics
+- news
+- sports
+- true-crime
+- paranormal
+
+NSFW is opt-in. Stumblr does not include explicit default sources. Future NSFW-tagged sources must remain disabled by default and are only eligible when the NSFW interest is enabled.
+
 ## RSS Manual Testing
 
 1. Open `chrome://extensions` and reload Stumblr after changing source code.
@@ -73,6 +136,7 @@ Stumblr is local-only in this MVP.
 - Preferences and feedback stay in `chrome.storage.local`.
 - The extension loads its bundled `data/seed-sites.json` file for source metadata.
 - Enabled RSS/Atom sources are fetched directly by the extension and cached locally.
+- No telemetry, analytics, accounts, backend calls, or remote tracking are added by interest selection or feedback.
 
 Chrome still connects to enabled feed hosts during feed refresh and navigates to the selected third-party webpage when you stumble. Those destination sites may have their own logging, cookies, and privacy policies.
 

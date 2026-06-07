@@ -9,6 +9,7 @@
 5. Select the `extension` directory from this repository.
 6. Confirm the Stumblr card appears without manifest errors.
 7. After code changes, return to `chrome://extensions` and click the reload button on the Stumblr card.
+8. Popup and options UI changes do not reliably appear until the unpacked extension is reloaded from `chrome://extensions`.
 
 ## Inspect popup console errors
 

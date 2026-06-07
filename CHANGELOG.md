@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Improved popup layout so the Stumble and feedback actions are immediately visible.
+- Expanded the local interest list and kept NSFW opt-in with no explicit default sources.
+- Added seed validation for duplicate URLs, tag validity, RSS permissions, and NSFW defaults.
 - Prepared the 0.1.0 checkpoint for the Chrome MV3 MVP.
 
 ## 0.1.0

@@ -70,13 +70,22 @@ async function renderFeedbackTarget() {
 
 function renderInterests(interests) {
   const container = document.getElementById("interests");
+  const visibleInterests = interests.slice(0, 12);
+  const hiddenCount = interests.length - visibleInterests.length;
 
   container.textContent = "";
 
-  for (const interest of interests) {
+  for (const interest of visibleInterests) {
     const tag = document.createElement("span");
     tag.className = "tag";
     tag.textContent = interest;
+    container.appendChild(tag);
+  }
+
+  if (hiddenCount > 0) {
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = `+${hiddenCount}`;
     container.appendChild(tag);
   }
 }

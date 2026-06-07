@@ -7,7 +7,64 @@ const INTERESTS = [
   "science",
   "retro",
   "osint",
-  "open-source"
+  "open-source",
+  "funny",
+  "memes",
+  "nsfw",
+  "art",
+  "music",
+  "movies",
+  "gaming",
+  "books",
+  "philosophy",
+  "psychology",
+  "health",
+  "fitness",
+  "food",
+  "travel",
+  "photography",
+  "design",
+  "diy",
+  "electronics",
+  "privacy",
+  "crypto",
+  "finance",
+  "startups",
+  "ai",
+  "space",
+  "nature",
+  "politics",
+  "news",
+  "sports",
+  "true-crime",
+  "paranormal"
+];
+
+const INTEREST_GROUPS = [
+  {
+    name: "Tech",
+    interests: ["security", "programming", "linux", "open-source", "osint", "privacy", "ai", "crypto", "electronics", "startups"]
+  },
+  {
+    name: "Culture",
+    interests: ["funny", "memes", "art", "music", "movies", "gaming", "books", "philosophy", "design", "photography"]
+  },
+  {
+    name: "Lifestyle",
+    interests: ["psychology", "health", "fitness", "food", "travel", "diy", "nature", "sports"]
+  },
+  {
+    name: "Weird",
+    interests: ["weird-web", "retro", "history", "science", "space", "true-crime", "paranormal"]
+  },
+  {
+    name: "Current events",
+    interests: ["news", "politics", "finance"]
+  },
+  {
+    name: "Adult / opt-in",
+    interests: ["nsfw"]
+  }
 ];
 
 const DEFAULT_SETTINGS = {
@@ -40,20 +97,35 @@ document.addEventListener("DOMContentLoaded", () => {
 function renderInterestCheckboxes() {
   const container = document.getElementById("interestCheckboxes");
 
-  for (const interest of INTERESTS) {
-    const label = document.createElement("label");
-    label.className = "checkbox-row";
+  for (const group of INTEREST_GROUPS) {
+    const fieldset = document.createElement("fieldset");
+    fieldset.className = "interest-group";
 
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.name = "interest";
-    checkbox.value = interest;
+    const legend = document.createElement("legend");
+    legend.textContent = group.name;
+    fieldset.appendChild(legend);
 
-    const text = document.createElement("span");
-    text.textContent = interest;
+    const grid = document.createElement("div");
+    grid.className = "checkbox-grid";
 
-    label.append(checkbox, text);
-    container.appendChild(label);
+    for (const interest of group.interests) {
+      const label = document.createElement("label");
+      label.className = "checkbox-row";
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.name = "interest";
+      checkbox.value = interest;
+
+      const text = document.createElement("span");
+      text.textContent = interest;
+
+      label.append(checkbox, text);
+      grid.appendChild(label);
+    }
+
+    fieldset.appendChild(grid);
+    container.appendChild(fieldset);
   }
 }
 

@@ -53,8 +53,8 @@ body {
 }
 
 body.popup {
-  width: 380px;
-  min-width: 380px;
+  width: 360px;
+  min-width: 360px;
 }
 
 h1,
@@ -66,6 +66,7 @@ p {
 h1 {
   font-size: 24px;
   line-height: 1.1;
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
 }
 
 h2 {
@@ -90,6 +91,7 @@ button {
   background: var(--button-bg);
   color: var(--text);
   cursor: pointer;
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
   transition: border-color 120ms ease, background 120ms ease, transform 120ms ease;
 }
 
@@ -119,7 +121,7 @@ button:disabled {
 }
 
 .panel {
-  padding: 16px;
+  padding: 14px;
 }
 
 .header {
@@ -127,8 +129,8 @@ button:disabled {
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid var(--border);
-  padding-bottom: 14px;
-  margin-bottom: 18px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .page-header {
@@ -146,7 +148,7 @@ button:disabled {
 }
 
 .section {
-  margin-bottom: 18px;
+  margin-bottom: 10px;
 }
 
 .section-heading {
@@ -163,14 +165,15 @@ button:disabled {
 }
 
 .status-message {
-  min-height: 38px;
+  min-height: 34px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  margin-bottom: 16px;
-  padding: 9px 10px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
   background: var(--panel);
   color: var(--muted);
   line-height: 1.35;
+  font-size: 13px;
 }
 
 .status-message[data-tone="success"] {
@@ -188,14 +191,16 @@ button:disabled {
 .last-stumble {
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 12px;
+  padding: 10px;
   background: var(--panel);
+  max-height: 148px;
+  overflow: auto;
 }
 
 .target-panel {
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 12px;
+  padding: 9px 10px;
   background: var(--panel);
 }
 
@@ -219,12 +224,12 @@ button:disabled {
 
 .last-stumble-details {
   display: grid;
-  gap: 8px;
+  gap: 6px;
 }
 
 .last-stumble h3 {
   margin: 0;
-  font-size: 15px;
+  font-size: 13px;
   line-height: 1.25;
 }
 
@@ -243,17 +248,19 @@ button:disabled {
 
 .why {
   border-left: 3px solid var(--accent);
-  padding-left: 9px;
+  padding-left: 8px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.4;
 }
 
 .tag-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  min-height: 30px;
+  gap: 6px;
+  min-height: 0;
+  max-height: 58px;
+  overflow: hidden;
 }
 
 .tag-list.compact {
@@ -268,25 +275,44 @@ button:disabled {
   background: var(--button-bg);
   color: var(--text);
   font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
 }
 
 .compact .tag {
   padding: 3px 7px;
 }
 
-.button-grid {
+.action-stack {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 8px;
+  margin-bottom: 10px;
 }
 
-.button-grid .primary {
+.stumble-button {
+  min-height: 48px;
+  font-size: 18px;
+  letter-spacing: 0;
+}
+
+.feedback-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.feedback-grid button {
+  min-height: 36px;
+  padding: 7px 9px;
+  font-size: 13px;
+}
+
+.feedback-grid button:last-child {
   grid-column: 1 / -1;
 }
 
 .link-button {
   width: 100%;
-  margin-top: 12px;
+  margin-top: 2px;
   background: transparent;
 }
 
@@ -307,6 +333,30 @@ button:disabled {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 10px;
+}
+
+.interest-groups {
+  display: grid;
+  gap: 14px;
+}
+
+.interest-group {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin: 0;
+  padding: 12px;
+  background: var(--bg);
+}
+
+.interest-group legend {
+  padding: 0 6px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.nsfw-note {
+  margin-bottom: 12px;
 }
 
 .checkbox-row {

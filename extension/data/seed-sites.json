@@ -7,7 +7,8 @@
       "tags": [
         "history",
         "science",
-        "weird-web"
+        "weird-web",
+        "books"
       ],
       "enabled": true
     },
@@ -17,8 +18,10 @@
       "url": "https://news.ycombinator.com/",
       "tags": [
         "programming",
+        "startups",
+        "ai",
         "open-source",
-        "science"
+        "news"
       ],
       "enabled": true
     },
@@ -29,6 +32,7 @@
       "tags": [
         "programming",
         "security",
+        "linux",
         "open-source"
       ],
       "enabled": true
@@ -39,8 +43,8 @@
       "url": "https://owasp.org/www-project-top-ten/",
       "tags": [
         "security",
-        "programming",
-        "open-source"
+        "privacy",
+        "programming"
       ],
       "enabled": true
     },
@@ -50,6 +54,7 @@
       "url": "https://cheatsheetseries.owasp.org/",
       "tags": [
         "security",
+        "privacy",
         "programming",
         "open-source"
       ],
@@ -73,7 +78,8 @@
       "tags": [
         "linux",
         "programming",
-        "open-source"
+        "open-source",
+        "electronics"
       ],
       "enabled": true
     },
@@ -84,7 +90,8 @@
       "tags": [
         "linux",
         "programming",
-        "open-source"
+        "open-source",
+        "diy"
       ],
       "enabled": true
     },
@@ -106,7 +113,8 @@
       "tags": [
         "linux",
         "programming",
-        "open-source"
+        "open-source",
+        "news"
       ],
       "enabled": true
     },
@@ -117,7 +125,8 @@
       "tags": [
         "open-source",
         "linux",
-        "programming"
+        "programming",
+        "diy"
       ],
       "enabled": true
     },
@@ -128,7 +137,8 @@
       "tags": [
         "open-source",
         "history",
-        "programming"
+        "programming",
+        "privacy"
       ],
       "enabled": true
     },
@@ -150,7 +160,8 @@
       "tags": [
         "open-source",
         "linux",
-        "history"
+        "history",
+        "privacy"
       ],
       "enabled": true
     },
@@ -160,7 +171,9 @@
       "url": "https://krebsonsecurity.com/",
       "tags": [
         "security",
-        "osint"
+        "osint",
+        "privacy",
+        "news"
       ],
       "enabled": true
     },
@@ -170,6 +183,8 @@
       "url": "https://www.schneier.com/",
       "tags": [
         "security",
+        "privacy",
+        "politics",
         "history"
       ],
       "enabled": true
@@ -181,7 +196,8 @@
       "tags": [
         "security",
         "programming",
-        "open-source"
+        "open-source",
+        "privacy"
       ],
       "enabled": true
     },
@@ -191,7 +207,8 @@
       "url": "https://googleprojectzero.blogspot.com/",
       "tags": [
         "security",
-        "programming"
+        "programming",
+        "privacy"
       ],
       "enabled": true
     },
@@ -201,7 +218,8 @@
       "url": "https://portswigger.net/research",
       "tags": [
         "security",
-        "programming"
+        "programming",
+        "privacy"
       ],
       "enabled": true
     },
@@ -211,7 +229,8 @@
       "url": "https://research.nccgroup.com/",
       "tags": [
         "security",
-        "programming"
+        "programming",
+        "privacy"
       ],
       "enabled": true
     },
@@ -222,7 +241,8 @@
       "tags": [
         "security",
         "programming",
-        "science"
+        "science",
+        "privacy"
       ],
       "enabled": true
     },
@@ -233,7 +253,9 @@
       "tags": [
         "security",
         "osint",
-        "science"
+        "science",
+        "privacy",
+        "politics"
       ],
       "enabled": true
     },
@@ -244,7 +266,9 @@
       "tags": [
         "osint",
         "history",
-        "science"
+        "politics",
+        "news",
+        "true-crime"
       ],
       "enabled": true
     },
@@ -255,7 +279,8 @@
       "tags": [
         "osint",
         "security",
-        "open-source"
+        "open-source",
+        "privacy"
       ],
       "enabled": true
     },
@@ -266,7 +291,10 @@
       "tags": [
         "retro",
         "history",
-        "weird-web"
+        "weird-web",
+        "books",
+        "music",
+        "movies"
       ],
       "enabled": true
     },
@@ -277,7 +305,9 @@
       "tags": [
         "history",
         "science",
-        "weird-web"
+        "weird-web",
+        "art",
+        "books"
       ],
       "enabled": true
     },
@@ -288,7 +318,10 @@
       "tags": [
         "science",
         "history",
-        "weird-web"
+        "weird-web",
+        "diy",
+        "electronics",
+        "nature"
       ],
       "enabled": true
     },
@@ -298,7 +331,10 @@
       "url": "https://nautil.us/",
       "tags": [
         "science",
-        "history"
+        "history",
+        "psychology",
+        "philosophy",
+        "nature"
       ],
       "enabled": true
     },
@@ -308,7 +344,9 @@
       "url": "https://www.quantamagazine.org/",
       "tags": [
         "science",
-        "programming"
+        "programming",
+        "space",
+        "nature"
       ],
       "enabled": true
     },
@@ -318,6 +356,8 @@
       "url": "https://science.nasa.gov/",
       "tags": [
         "science",
+        "space",
+        "nature",
         "history"
       ],
       "enabled": true
@@ -328,7 +368,9 @@
       "url": "https://www.smithsonianmag.com/history/",
       "tags": [
         "history",
-        "science"
+        "science",
+        "art",
+        "travel"
       ],
       "enabled": true
     },
@@ -337,9 +379,10 @@
       "name": "Atlas Obscura",
       "url": "https://www.atlasobscura.com/",
       "tags": [
-        "weird-web",
+        "travel",
         "history",
-        "science"
+        "weird-web",
+        "paranormal"
       ],
       "enabled": true
     },
@@ -348,6 +391,7 @@
       "name": "The Useless Web",
       "url": "https://theuselessweb.com/",
       "tags": [
+        "funny",
         "weird-web",
         "retro"
       ],
@@ -360,6 +404,7 @@
       "tags": [
         "weird-web",
         "retro",
+        "design",
         "open-source"
       ],
       "enabled": true
@@ -381,7 +426,8 @@
       "tags": [
         "weird-web",
         "programming",
-        "open-source"
+        "open-source",
+        "retro"
       ],
       "enabled": true
     },
@@ -392,7 +438,8 @@
       "tags": [
         "retro",
         "history",
-        "programming"
+        "programming",
+        "electronics"
       ],
       "enabled": true
     },
@@ -403,7 +450,8 @@
       "tags": [
         "retro",
         "history",
-        "programming"
+        "programming",
+        "electronics"
       ],
       "enabled": true
     },
@@ -413,7 +461,8 @@
       "url": "https://vcfed.org/",
       "tags": [
         "retro",
-        "history"
+        "history",
+        "electronics"
       ],
       "enabled": true
     },
@@ -424,7 +473,8 @@
       "tags": [
         "retro",
         "weird-web",
-        "history"
+        "history",
+        "books"
       ],
       "enabled": true
     },
@@ -435,7 +485,8 @@
       "tags": [
         "programming",
         "science",
-        "history"
+        "history",
+        "ai"
       ],
       "enabled": true
     },
@@ -446,7 +497,8 @@
       "tags": [
         "programming",
         "science",
-        "open-source"
+        "open-source",
+        "books"
       ],
       "enabled": true
     },
@@ -467,6 +519,7 @@
       "tags": [
         "programming",
         "open-source",
+        "books",
         "history"
       ],
       "enabled": true
@@ -477,7 +530,8 @@
       "url": "https://developer.mozilla.org/en-US/",
       "tags": [
         "programming",
-        "open-source"
+        "open-source",
+        "design"
       ],
       "enabled": true
     },
@@ -487,7 +541,9 @@
       "url": "https://www.exploratorium.edu/explore",
       "tags": [
         "science",
-        "weird-web"
+        "weird-web",
+        "diy",
+        "nature"
       ],
       "enabled": true
     },
@@ -497,8 +553,10 @@
       "url": "https://hnrss.org/frontpage",
       "tags": [
         "programming",
+        "startups",
+        "ai",
         "open-source",
-        "science"
+        "news"
       ],
       "enabled": true
     },
@@ -509,6 +567,7 @@
       "tags": [
         "programming",
         "security",
+        "linux",
         "open-source"
       ],
       "enabled": true
@@ -519,7 +578,9 @@
       "url": "https://krebsonsecurity.com/feed/",
       "tags": [
         "security",
-        "osint"
+        "osint",
+        "privacy",
+        "news"
       ],
       "enabled": true
     },
@@ -529,6 +590,8 @@
       "url": "https://www.schneier.com/feed/atom/",
       "tags": [
         "security",
+        "privacy",
+        "politics",
         "history"
       ],
       "enabled": true
@@ -540,7 +603,8 @@
       "tags": [
         "security",
         "programming",
-        "open-source"
+        "open-source",
+        "privacy"
       ],
       "enabled": true
     },
@@ -550,7 +614,8 @@
       "url": "https://googleprojectzero.blogspot.com/feeds/posts/default",
       "tags": [
         "security",
-        "programming"
+        "programming",
+        "privacy"
       ],
       "enabled": true
     },
@@ -560,7 +625,8 @@
       "url": "https://portswigger.net/research/rss",
       "tags": [
         "security",
-        "programming"
+        "programming",
+        "privacy"
       ],
       "enabled": true
     },
@@ -570,7 +636,8 @@
       "url": "https://research.nccgroup.com/feed/",
       "tags": [
         "security",
-        "programming"
+        "programming",
+        "privacy"
       ],
       "enabled": true
     },
@@ -580,6 +647,8 @@
       "url": "https://www.quantamagazine.org/feed/",
       "tags": [
         "science",
+        "space",
+        "nature",
         "programming"
       ],
       "enabled": true
@@ -591,7 +660,9 @@
       "tags": [
         "history",
         "science",
-        "weird-web"
+        "weird-web",
+        "art",
+        "books"
       ],
       "enabled": true
     },
@@ -600,9 +671,388 @@
       "name": "Atlas Obscura Latest Feed",
       "url": "https://www.atlasobscura.com/feeds/latest",
       "tags": [
-        "weird-web",
+        "travel",
         "history",
+        "weird-web",
+        "paranormal"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "xkcd",
+      "url": "https://xkcd.com/",
+      "tags": [
+        "funny",
+        "programming",
+        "science",
+        "memes"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Explain xkcd",
+      "url": "https://www.explainxkcd.com/wiki/index.php/Main_Page",
+      "tags": [
+        "funny",
+        "programming",
+        "science",
+        "memes"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Know Your Meme",
+      "url": "https://knowyourmeme.com/",
+      "tags": [
+        "memes",
+        "funny",
+        "weird-web",
+        "history"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "The Onion",
+      "url": "https://www.theonion.com/",
+      "tags": [
+        "funny",
+        "news",
+        "politics"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection",
+      "tags": [
+        "art",
+        "history",
+        "photography"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Google Arts & Culture",
+      "url": "https://artsandculture.google.com/",
+      "tags": [
+        "art",
+        "history",
+        "travel",
+        "photography"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Open Culture",
+      "url": "https://www.openculture.com/",
+      "tags": [
+        "books",
+        "movies",
+        "music",
+        "history",
+        "philosophy"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Project Gutenberg",
+      "url": "https://www.gutenberg.org/",
+      "tags": [
+        "books",
+        "history",
+        "open-source"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Stanford Encyclopedia of Philosophy",
+      "url": "https://plato.stanford.edu/",
+      "tags": [
+        "philosophy",
+        "psychology",
+        "science",
+        "books"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Aeon",
+      "url": "https://aeon.co/",
+      "tags": [
+        "philosophy",
+        "psychology",
+        "science",
+        "history"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "PsyPost",
+      "url": "https://www.psypost.org/",
+      "tags": [
+        "psychology",
+        "science",
+        "health"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "MedlinePlus",
+      "url": "https://medlineplus.gov/",
+      "tags": [
+        "health",
+        "science",
+        "fitness"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Examine",
+      "url": "https://examine.com/",
+      "tags": [
+        "health",
+        "fitness",
+        "science",
+        "food"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Serious Eats",
+      "url": "https://www.seriouseats.com/",
+      "tags": [
+        "food",
+        "science",
+        "diy"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Wikivoyage Random Page",
+      "url": "https://en.wikivoyage.org/wiki/Special:Random",
+      "tags": [
+        "travel",
+        "history",
+        "nature"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Unsplash Topics",
+      "url": "https://unsplash.com/t",
+      "tags": [
+        "photography",
+        "art",
+        "design",
+        "nature"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "A List Apart",
+      "url": "https://alistapart.com/",
+      "tags": [
+        "design",
+        "programming",
+        "open-source"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Instructables",
+      "url": "https://www.instructables.com/",
+      "tags": [
+        "diy",
+        "electronics",
+        "food",
+        "design"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Hackaday",
+      "url": "https://hackaday.com/",
+      "tags": [
+        "electronics",
+        "diy",
+        "programming",
+        "open-source"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "EFF Deeplinks",
+      "url": "https://www.eff.org/deeplinks",
+      "tags": [
+        "privacy",
+        "security",
+        "politics",
+        "open-source"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "CoinDesk",
+      "url": "https://www.coindesk.com/",
+      "tags": [
+        "crypto",
+        "finance",
+        "news"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Investopedia",
+      "url": "https://www.investopedia.com/",
+      "tags": [
+        "finance",
+        "crypto",
+        "startups"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "NASA Astronomy Picture of the Day",
+      "url": "https://apod.nasa.gov/apod/astropix.html",
+      "tags": [
+        "space",
+        "science",
+        "photography",
+        "nature"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "National Geographic Environment",
+      "url": "https://www.nationalgeographic.com/environment",
+      "tags": [
+        "nature",
+        "science",
+        "travel",
+        "photography"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "ProPublica",
+      "url": "https://www.propublica.org/",
+      "tags": [
+        "news",
+        "politics",
+        "osint",
+        "true-crime"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "FiveThirtyEight",
+      "url": "https://abcnews.go.com/538",
+      "tags": [
+        "politics",
+        "news",
+        "sports",
         "science"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "ESPN",
+      "url": "https://www.espn.com/",
+      "tags": [
+        "sports",
+        "news"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "The Charley Project",
+      "url": "https://charleyproject.org/",
+      "tags": [
+        "true-crime",
+        "history",
+        "osint"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Skeptical Inquirer",
+      "url": "https://skepticalinquirer.org/",
+      "tags": [
+        "paranormal",
+        "science",
+        "psychology"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "MobyGames",
+      "url": "https://www.mobygames.com/",
+      "tags": [
+        "gaming",
+        "retro",
+        "history"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "BoardGameGeek",
+      "url": "https://boardgamegeek.com/",
+      "tags": [
+        "gaming",
+        "books",
+        "funny"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "AllMusic",
+      "url": "https://www.allmusic.com/",
+      "tags": [
+        "music",
+        "history"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Roger Ebert Reviews",
+      "url": "https://www.rogerebert.com/reviews",
+      "tags": [
+        "movies",
+        "art",
+        "books"
       ],
       "enabled": true
     }

@@ -7,7 +7,37 @@ const INTERESTS = [
   "science",
   "retro",
   "osint",
-  "open-source"
+  "open-source",
+  "funny",
+  "memes",
+  "nsfw",
+  "art",
+  "music",
+  "movies",
+  "gaming",
+  "books",
+  "philosophy",
+  "psychology",
+  "health",
+  "fitness",
+  "food",
+  "travel",
+  "photography",
+  "design",
+  "diy",
+  "electronics",
+  "privacy",
+  "crypto",
+  "finance",
+  "startups",
+  "ai",
+  "space",
+  "nature",
+  "politics",
+  "news",
+  "sports",
+  "true-crime",
+  "paranormal"
 ];
 
 const DEFAULT_SETTINGS = {
@@ -160,6 +190,7 @@ function buildCandidates(sites, settings) {
 
   const validSites = [...staticSites, ...feedSites]
     .filter((site) => site?.url && Array.isArray(site.tags))
+    .filter((site) => !isNsfwCandidate(site) || settings.interests.includes("nsfw"))
     .filter((site) => {
       const domain = domainFromUrl(site.url);
       return domain && !isDomainBlocked(domain, blockedDomains);
@@ -183,6 +214,10 @@ function scoreSite(site, settings) {
   const tagBreadth = Math.min(site.tags.length, 5);
 
   return Math.max(1, 3 + interestScore + tagBreadth + domainScore);
+}
+
+function isNsfwCandidate(site) {
+  return Array.isArray(site.tags) && site.tags.includes("nsfw");
 }
 
 function buildFeedCandidates(sources, settings) {
