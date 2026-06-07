@@ -7,10 +7,10 @@ The current MVP targets Chrome Manifest V3 and uses only plain JavaScript, HTML,
 ## Current MVP features
 
 - Toolbar popup with Stumble, Thumbs up, Thumbs down, Block this domain, and Options controls.
-- Options page for interests, chaos level, and blocked domains.
-- Local seed list with curated URLs tagged by topic.
+- Options page for interests, chaos level, source toggles, feed refresh, and blocked domains.
+- Local seed list with curated static URLs and RSS/Atom feeds tagged by topic.
 - Local scoring based on selected interests, recent visits, domain feedback, and chaos.
-- Local storage for interests, chaos, blocked domains, visited URLs, liked URLs, disliked URLs, and domain scores.
+- Local storage for interests, source toggles, feed cache, chaos, blocked domains, visited URLs, liked URLs, disliked URLs, and domain scores.
 
 ## Load unpacked in Chrome
 
@@ -39,6 +39,28 @@ The current MVP targets Chrome Manifest V3 and uses only plain JavaScript, HTML,
 15. Add many seed domains to blocked domains, click **Stumble**, and confirm the popup reports that no unblocked seed sites are available instead of throwing an error.
 16. Test from a Chrome internal page such as `chrome://extensions` and confirm feedback actions fail gracefully with a visible popup message.
 
+## Feedback behavior
+
+Thumbs up, thumbs down, and block domain target the current active tab first when its URL is `http://` or `https://`. If Chrome cannot expose a rateable active tab URL, Stumblr falls back to the stored last stumbled URL. The popup shows the current feedback target before you click a feedback button.
+
+## RSS Manual Testing
+
+1. Open `chrome://extensions` and reload Stumblr after changing source code.
+2. Open Stumblr Options.
+3. Confirm the **Sources** list shows both `URL` and `RSS` source rows.
+4. Disable one or more RSS sources and click **Save settings**.
+5. Click **Refresh feeds now** and confirm the saved state shows a recent refresh time and cached feed item count.
+6. Open the service worker or options page DevTools console and inspect feed cache:
+
+   ```js
+   chrome.storage.local.get(["feedCache", "lastFeedRefreshAt"]).then(console.log)
+   ```
+
+7. Re-enable an RSS source, click **Refresh feeds now**, and confirm its feed URL appears in `feedCache`.
+8. Open a normal webpage, click the Stumblr toolbar icon, and click **Stumble**.
+9. Confirm Stumblr can open either a static URL source or a cached feed item.
+10. Temporarily disable network access or block a feed host, refresh feeds again, and confirm static URL stumbling still works.
+
 ## Privacy model
 
 Stumblr is local-only in this MVP.
@@ -49,13 +71,36 @@ Stumblr is local-only in this MVP.
 - No backend.
 - No AI API calls.
 - Preferences and feedback stay in `chrome.storage.local`.
-- The extension fetches only its bundled `data/seed-sites.json` file for candidate URLs.
+- The extension loads its bundled `data/seed-sites.json` file for source metadata.
+- Enabled RSS/Atom sources are fetched directly by the extension and cached locally.
 
-Chrome still navigates to the selected third-party webpage when you stumble. Those destination sites may have their own logging, cookies, and privacy policies.
+Chrome still connects to enabled feed hosts during feed refresh and navigates to the selected third-party webpage when you stumble. Those destination sites may have their own logging, cookies, and privacy policies.
+
+## Discovery sources
+
+Stumblr supports two source types in `extension/data/seed-sites.json`.
+
+Static URL sources use `"type": "url"` and point directly at a page that can be opened when selected. They work without fetching any remote metadata before stumbling.
+
+RSS/Atom sources use `"type": "rss"` and point at a feed URL. Enabled feeds are fetched from the browser extension, parsed locally with `DOMParser`, and converted into cached item candidates. RSS `<item><link>` and Atom `<entry><link href="...">` links are supported.
+
+Each source has:
+
+- `type`: `url` or `rss`
+- `name`: display name in options and last-stumble UI
+- `url`: direct page URL or feed URL
+- `tags`: local interest tags used for scoring
+- `enabled`: default source state
+
+## Feed cache
+
+Feed items are stored in `chrome.storage.local` under `feedCache`. Stumblr avoids refetching the same feed too often with a default cache TTL of 6 hours.
+
+The popup attempts a TTL-respecting feed refresh before stumbling. The options page has **Refresh feeds now** for a forced refresh. If one or more feeds fail, Stumblr keeps existing cached items when available and continues using static URL sources.
 
 ## Stumble scoring
 
-Each seed URL has tags. Stumblr filters blocked domains, avoids recently visited URLs when possible, scores each remaining candidate by matching tags to selected interests, adds the local domain score from thumbs up/down feedback, and then chooses a candidate.
+Each source and cached feed item has tags. Stumblr filters disabled sources and blocked domains, avoids recently visited URLs when possible, scores each remaining candidate by matching tags to selected interests, adds the local domain score from thumbs up/down feedback, and then chooses a candidate.
 
 Low chaos favors weighted matches. High chaos increases the chance of ignoring weights and picking randomly from the filtered pool.
 

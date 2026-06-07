@@ -1,234 +1,610 @@
 {
   "sites": [
     {
-      "title": "Wikipedia Random Article",
+      "type": "url",
+      "name": "Wikipedia Random Article",
       "url": "https://en.wikipedia.org/wiki/Special:Random",
-      "tags": ["history", "science", "weird-web"]
+      "tags": [
+        "history",
+        "science",
+        "weird-web"
+      ],
+      "enabled": true
     },
     {
-      "title": "Hacker News",
+      "type": "url",
+      "name": "Hacker News",
       "url": "https://news.ycombinator.com/",
-      "tags": ["programming", "open-source", "science"]
+      "tags": [
+        "programming",
+        "open-source",
+        "science"
+      ],
+      "enabled": true
     },
     {
-      "title": "Lobsters",
+      "type": "url",
+      "name": "Lobsters",
       "url": "https://lobste.rs/",
-      "tags": ["programming", "security", "open-source"]
+      "tags": [
+        "programming",
+        "security",
+        "open-source"
+      ],
+      "enabled": true
     },
     {
-      "title": "OWASP Top Ten",
+      "type": "url",
+      "name": "OWASP Top Ten",
       "url": "https://owasp.org/www-project-top-ten/",
-      "tags": ["security", "programming", "open-source"]
+      "tags": [
+        "security",
+        "programming",
+        "open-source"
+      ],
+      "enabled": true
     },
     {
-      "title": "OWASP Cheat Sheet Series",
+      "type": "url",
+      "name": "OWASP Cheat Sheet Series",
       "url": "https://cheatsheetseries.owasp.org/",
-      "tags": ["security", "programming", "open-source"]
+      "tags": [
+        "security",
+        "programming",
+        "open-source"
+      ],
+      "enabled": true
     },
     {
-      "title": "Arch Wiki",
+      "type": "url",
+      "name": "Arch Wiki",
       "url": "https://wiki.archlinux.org/",
-      "tags": ["linux", "open-source", "programming"]
+      "tags": [
+        "linux",
+        "open-source",
+        "programming"
+      ],
+      "enabled": true
     },
     {
-      "title": "Linux Kernel Documentation",
+      "type": "url",
+      "name": "Linux Kernel Documentation",
       "url": "https://docs.kernel.org/",
-      "tags": ["linux", "programming", "open-source"]
+      "tags": [
+        "linux",
+        "programming",
+        "open-source"
+      ],
+      "enabled": true
     },
     {
-      "title": "Linux From Scratch",
+      "type": "url",
+      "name": "Linux From Scratch",
       "url": "https://www.linuxfromscratch.org/lfs/",
-      "tags": ["linux", "programming", "open-source"]
+      "tags": [
+        "linux",
+        "programming",
+        "open-source"
+      ],
+      "enabled": true
     },
     {
-      "title": "The Linux Documentation Project",
+      "type": "url",
+      "name": "The Linux Documentation Project",
       "url": "https://tldp.org/",
-      "tags": ["linux", "open-source", "retro"]
+      "tags": [
+        "linux",
+        "open-source",
+        "retro"
+      ],
+      "enabled": true
     },
     {
-      "title": "LWN",
+      "type": "url",
+      "name": "LWN",
       "url": "https://lwn.net/",
-      "tags": ["linux", "programming", "open-source"]
+      "tags": [
+        "linux",
+        "programming",
+        "open-source"
+      ],
+      "enabled": true
     },
     {
-      "title": "Opensource.com",
+      "type": "url",
+      "name": "Opensource.com",
       "url": "https://opensource.com/",
-      "tags": ["open-source", "linux", "programming"]
+      "tags": [
+        "open-source",
+        "linux",
+        "programming"
+      ],
+      "enabled": true
     },
     {
-      "title": "Free Software Foundation",
+      "type": "url",
+      "name": "Free Software Foundation",
       "url": "https://www.fsf.org/",
-      "tags": ["open-source", "history", "programming"]
+      "tags": [
+        "open-source",
+        "history",
+        "programming"
+      ],
+      "enabled": true
     },
     {
-      "title": "Open Source Initiative",
+      "type": "url",
+      "name": "Open Source Initiative",
       "url": "https://opensource.org/",
-      "tags": ["open-source", "programming", "history"]
+      "tags": [
+        "open-source",
+        "programming",
+        "history"
+      ],
+      "enabled": true
     },
     {
-      "title": "GNU Project",
+      "type": "url",
+      "name": "GNU Project",
       "url": "https://www.gnu.org/",
-      "tags": ["open-source", "linux", "history"]
+      "tags": [
+        "open-source",
+        "linux",
+        "history"
+      ],
+      "enabled": true
     },
     {
-      "title": "Krebs on Security",
+      "type": "url",
+      "name": "Krebs on Security",
       "url": "https://krebsonsecurity.com/",
-      "tags": ["security", "osint"]
+      "tags": [
+        "security",
+        "osint"
+      ],
+      "enabled": true
     },
     {
-      "title": "Schneier on Security",
+      "type": "url",
+      "name": "Schneier on Security",
       "url": "https://www.schneier.com/",
-      "tags": ["security", "history"]
+      "tags": [
+        "security",
+        "history"
+      ],
+      "enabled": true
     },
     {
-      "title": "Trail of Bits Blog",
+      "type": "url",
+      "name": "Trail of Bits Blog",
       "url": "https://blog.trailofbits.com/",
-      "tags": ["security", "programming", "open-source"]
+      "tags": [
+        "security",
+        "programming",
+        "open-source"
+      ],
+      "enabled": true
     },
     {
-      "title": "Google Project Zero",
+      "type": "url",
+      "name": "Google Project Zero",
       "url": "https://googleprojectzero.blogspot.com/",
-      "tags": ["security", "programming"]
+      "tags": [
+        "security",
+        "programming"
+      ],
+      "enabled": true
     },
     {
-      "title": "PortSwigger Research",
+      "type": "url",
+      "name": "PortSwigger Research",
       "url": "https://portswigger.net/research",
-      "tags": ["security", "programming"]
+      "tags": [
+        "security",
+        "programming"
+      ],
+      "enabled": true
     },
     {
-      "title": "NCC Group Research",
+      "type": "url",
+      "name": "NCC Group Research",
       "url": "https://research.nccgroup.com/",
-      "tags": ["security", "programming"]
+      "tags": [
+        "security",
+        "programming"
+      ],
+      "enabled": true
     },
     {
-      "title": "Cloudflare Blog",
+      "type": "url",
+      "name": "Cloudflare Blog",
       "url": "https://blog.cloudflare.com/",
-      "tags": ["security", "programming", "science"]
+      "tags": [
+        "security",
+        "programming",
+        "science"
+      ],
+      "enabled": true
     },
     {
-      "title": "Citizen Lab",
+      "type": "url",
+      "name": "Citizen Lab",
       "url": "https://citizenlab.ca/",
-      "tags": ["security", "osint", "science"]
+      "tags": [
+        "security",
+        "osint",
+        "science"
+      ],
+      "enabled": true
     },
     {
-      "title": "Bellingcat",
+      "type": "url",
+      "name": "Bellingcat",
       "url": "https://www.bellingcat.com/",
-      "tags": ["osint", "history", "science"]
+      "tags": [
+        "osint",
+        "history",
+        "science"
+      ],
+      "enabled": true
     },
     {
-      "title": "OSINT Framework",
+      "type": "url",
+      "name": "OSINT Framework",
       "url": "https://osintframework.com/",
-      "tags": ["osint", "security", "open-source"]
+      "tags": [
+        "osint",
+        "security",
+        "open-source"
+      ],
+      "enabled": true
     },
     {
-      "title": "Internet Archive",
+      "type": "url",
+      "name": "Internet Archive",
       "url": "https://archive.org/",
-      "tags": ["retro", "history", "weird-web"]
+      "tags": [
+        "retro",
+        "history",
+        "weird-web"
+      ],
+      "enabled": true
     },
     {
-      "title": "The Public Domain Review",
+      "type": "url",
+      "name": "The Public Domain Review",
       "url": "https://publicdomainreview.org/",
-      "tags": ["history", "science", "weird-web"]
+      "tags": [
+        "history",
+        "science",
+        "weird-web"
+      ],
+      "enabled": true
     },
     {
-      "title": "Low-Tech Magazine",
+      "type": "url",
+      "name": "Low-Tech Magazine",
       "url": "https://solar.lowtechmagazine.com/",
-      "tags": ["science", "history", "weird-web"]
+      "tags": [
+        "science",
+        "history",
+        "weird-web"
+      ],
+      "enabled": true
     },
     {
-      "title": "Nautilus",
+      "type": "url",
+      "name": "Nautilus",
       "url": "https://nautil.us/",
-      "tags": ["science", "history"]
+      "tags": [
+        "science",
+        "history"
+      ],
+      "enabled": true
     },
     {
-      "title": "Quanta Magazine",
+      "type": "url",
+      "name": "Quanta Magazine",
       "url": "https://www.quantamagazine.org/",
-      "tags": ["science", "programming"]
+      "tags": [
+        "science",
+        "programming"
+      ],
+      "enabled": true
     },
     {
-      "title": "NASA Science",
+      "type": "url",
+      "name": "NASA Science",
       "url": "https://science.nasa.gov/",
-      "tags": ["science", "history"]
+      "tags": [
+        "science",
+        "history"
+      ],
+      "enabled": true
     },
     {
-      "title": "Smithsonian Magazine History",
+      "type": "url",
+      "name": "Smithsonian Magazine History",
       "url": "https://www.smithsonianmag.com/history/",
-      "tags": ["history", "science"]
+      "tags": [
+        "history",
+        "science"
+      ],
+      "enabled": true
     },
     {
-      "title": "Atlas Obscura",
+      "type": "url",
+      "name": "Atlas Obscura",
       "url": "https://www.atlasobscura.com/",
-      "tags": ["weird-web", "history", "science"]
+      "tags": [
+        "weird-web",
+        "history",
+        "science"
+      ],
+      "enabled": true
     },
     {
-      "title": "The Useless Web",
+      "type": "url",
+      "name": "The Useless Web",
       "url": "https://theuselessweb.com/",
-      "tags": ["weird-web", "retro"]
+      "tags": [
+        "weird-web",
+        "retro"
+      ],
+      "enabled": true
     },
     {
-      "title": "Neocities",
+      "type": "url",
+      "name": "Neocities",
       "url": "https://neocities.org/browse",
-      "tags": ["weird-web", "retro", "open-source"]
+      "tags": [
+        "weird-web",
+        "retro",
+        "open-source"
+      ],
+      "enabled": true
     },
     {
-      "title": "Wiby",
+      "type": "url",
+      "name": "Wiby",
       "url": "https://wiby.me/",
-      "tags": ["weird-web", "retro"]
+      "tags": [
+        "weird-web",
+        "retro"
+      ],
+      "enabled": true
     },
     {
-      "title": "Marginalia Search",
+      "type": "url",
+      "name": "Marginalia Search",
       "url": "https://search.marginalia.nu/",
-      "tags": ["weird-web", "programming", "open-source"]
+      "tags": [
+        "weird-web",
+        "programming",
+        "open-source"
+      ],
+      "enabled": true
     },
     {
-      "title": "Computer History Museum",
+      "type": "url",
+      "name": "Computer History Museum",
       "url": "https://computerhistory.org/blog/",
-      "tags": ["retro", "history", "programming"]
+      "tags": [
+        "retro",
+        "history",
+        "programming"
+      ],
+      "enabled": true
     },
     {
-      "title": "Bitsavers",
+      "type": "url",
+      "name": "Bitsavers",
       "url": "http://bitsavers.org/",
-      "tags": ["retro", "history", "programming"]
+      "tags": [
+        "retro",
+        "history",
+        "programming"
+      ],
+      "enabled": true
     },
     {
-      "title": "Vintage Computer Federation",
+      "type": "url",
+      "name": "Vintage Computer Federation",
       "url": "https://vcfed.org/",
-      "tags": ["retro", "history"]
+      "tags": [
+        "retro",
+        "history"
+      ],
+      "enabled": true
     },
     {
-      "title": "Textfiles",
+      "type": "url",
+      "name": "Textfiles",
       "url": "http://textfiles.com/",
-      "tags": ["retro", "weird-web", "history"]
+      "tags": [
+        "retro",
+        "weird-web",
+        "history"
+      ],
+      "enabled": true
     },
     {
-      "title": "ACM Queue",
+      "type": "url",
+      "name": "ACM Queue",
       "url": "https://queue.acm.org/",
-      "tags": ["programming", "science", "history"]
+      "tags": [
+        "programming",
+        "science",
+        "history"
+      ],
+      "enabled": true
     },
     {
-      "title": "Papers We Love",
+      "type": "url",
+      "name": "Papers We Love",
       "url": "https://paperswelove.org/",
-      "tags": ["programming", "science", "open-source"]
+      "tags": [
+        "programming",
+        "science",
+        "open-source"
+      ],
+      "enabled": true
     },
     {
-      "title": "SQLite Documentation",
+      "type": "url",
+      "name": "SQLite Documentation",
       "url": "https://www.sqlite.org/docs.html",
-      "tags": ["programming", "open-source"]
+      "tags": [
+        "programming",
+        "open-source"
+      ],
+      "enabled": true
     },
     {
-      "title": "The Architecture of Open Source Applications",
+      "type": "url",
+      "name": "The Architecture of Open Source Applications",
       "url": "https://aosabook.org/en/",
-      "tags": ["programming", "open-source", "history"]
+      "tags": [
+        "programming",
+        "open-source",
+        "history"
+      ],
+      "enabled": true
     },
     {
-      "title": "MDN Web Docs",
+      "type": "url",
+      "name": "MDN Web Docs",
       "url": "https://developer.mozilla.org/en-US/",
-      "tags": ["programming", "open-source"]
+      "tags": [
+        "programming",
+        "open-source"
+      ],
+      "enabled": true
     },
     {
-      "title": "Exploratorium",
+      "type": "url",
+      "name": "Exploratorium",
       "url": "https://www.exploratorium.edu/explore",
-      "tags": ["science", "weird-web"]
+      "tags": [
+        "science",
+        "weird-web"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "rss",
+      "name": "Hacker News RSS",
+      "url": "https://hnrss.org/frontpage",
+      "tags": [
+        "programming",
+        "open-source",
+        "science"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "rss",
+      "name": "Lobsters RSS",
+      "url": "https://lobste.rs/rss",
+      "tags": [
+        "programming",
+        "security",
+        "open-source"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "rss",
+      "name": "Krebs on Security RSS",
+      "url": "https://krebsonsecurity.com/feed/",
+      "tags": [
+        "security",
+        "osint"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "rss",
+      "name": "Schneier on Security Atom",
+      "url": "https://www.schneier.com/feed/atom/",
+      "tags": [
+        "security",
+        "history"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "rss",
+      "name": "Trail of Bits Blog RSS",
+      "url": "https://blog.trailofbits.com/feed/",
+      "tags": [
+        "security",
+        "programming",
+        "open-source"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "rss",
+      "name": "Google Project Zero Atom",
+      "url": "https://googleprojectzero.blogspot.com/feeds/posts/default",
+      "tags": [
+        "security",
+        "programming"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "rss",
+      "name": "PortSwigger Research RSS",
+      "url": "https://portswigger.net/research/rss",
+      "tags": [
+        "security",
+        "programming"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "rss",
+      "name": "NCC Group Research RSS",
+      "url": "https://research.nccgroup.com/feed/",
+      "tags": [
+        "security",
+        "programming"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "rss",
+      "name": "Quanta Magazine RSS",
+      "url": "https://www.quantamagazine.org/feed/",
+      "tags": [
+        "science",
+        "programming"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "rss",
+      "name": "Public Domain Review RSS",
+      "url": "https://publicdomainreview.org/rss.xml",
+      "tags": [
+        "history",
+        "science",
+        "weird-web"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "rss",
+      "name": "Atlas Obscura Latest Feed",
+      "url": "https://www.atlasobscura.com/feeds/latest",
+      "tags": [
+        "weird-web",
+        "history",
+        "science"
+      ],
+      "enabled": true
     }
   ]
 }

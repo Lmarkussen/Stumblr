@@ -18,14 +18,20 @@ const DEFAULT_SETTINGS = {
   likedUrls: [],
   dislikedUrls: [],
   domainScores: {},
-  lastStumble: null
+  lastStumble: null,
+  sourceStates: {},
+  feedCache: {},
+  lastFeedRefreshAt: "",
+  feedCacheTtlMs: 6 * 60 * 60 * 1000
 };
+
+let sources = [];
 
 document.addEventListener("DOMContentLoaded", () => {
   try {
     renderInterestCheckboxes();
     bindOptionsForm();
-    loadSettings();
+    initializeSources();
   } catch (error) {
     setStatus("Options could not initialize.");
   }
@@ -59,7 +65,13 @@ function bindOptionsForm() {
   document.getElementById("resetButton").addEventListener("click", resetSettings);
   document.getElementById("exportButton").addEventListener("click", exportSettings);
   document.getElementById("importButton").addEventListener("click", importSettings);
+  document.getElementById("refreshFeedsButton").addEventListener("click", refreshFeedsNow);
   chaos.addEventListener("input", () => updateChaosValue(chaos.value));
+}
+
+async function initializeSources() {
+  sources = window.StumblrFeeds ? await window.StumblrFeeds.loadSources() : [];
+  await loadSettings();
 }
 
 async function loadSettings() {
@@ -74,6 +86,7 @@ async function loadSettings() {
     document.getElementById("chaos").value = settings.chaos;
     document.getElementById("blockedDomains").value = settings.blockedDomains.join("\n");
     updateChaosValue(settings.chaos);
+    renderSources(settings);
     renderSavedState(settings);
   } catch (error) {
     setStatus("Could not load local settings.");
@@ -88,13 +101,15 @@ async function saveSettings(event) {
       .map((checkbox) => checkbox.value);
     const chaos = Number(document.getElementById("chaos").value);
     const blockedDomains = normalizeDomains(document.getElementById("blockedDomains").value.split(/\s+/));
+    const sourceStates = readSourceStatesFromForm();
     const current = await chrome.storage.local.get(DEFAULT_SETTINGS);
 
     const settings = normalizeSettings({
       ...current,
       interests,
       chaos,
-      blockedDomains
+      blockedDomains,
+      sourceStates
     });
 
     await chrome.storage.local.set(settings);
@@ -112,6 +127,23 @@ async function resetSettings() {
     setStatus("Settings reset.");
   } catch (error) {
     setStatus("Could not reset local settings.");
+  }
+}
+
+async function refreshFeedsNow() {
+  setStatus("Refreshing enabled feeds...");
+  setSourceControlsDisabled(true);
+
+  try {
+    const sourceStates = readSourceStatesFromForm();
+    await chrome.storage.local.set({ sourceStates });
+    const result = await window.StumblrFeeds.refreshFeeds({ force: true, sources });
+    await loadSettings();
+    setStatus(`Feed refresh complete: ${result.refreshed} refreshed, ${result.failed} failed.`);
+  } catch (error) {
+    setStatus("Could not refresh feeds.");
+  } finally {
+    setSourceControlsDisabled(false);
   }
 }
 
@@ -168,7 +200,11 @@ function normalizeSettings(settings) {
     likedUrls: normalizeUrls(settings.likedUrls),
     dislikedUrls: normalizeUrls(settings.dislikedUrls),
     domainScores: normalizeDomainScores(settings.domainScores),
-    lastStumble: normalizeLastStumble(settings.lastStumble)
+    lastStumble: normalizeLastStumble(settings.lastStumble),
+    sourceStates: normalizeSourceStates(settings.sourceStates),
+    feedCache: normalizeFeedCache(settings.feedCache),
+    lastFeedRefreshAt: typeof settings.lastFeedRefreshAt === "string" ? settings.lastFeedRefreshAt : "",
+    feedCacheTtlMs: clampNumber(settings.feedCacheTtlMs, 60 * 1000, 24 * 60 * 60 * 1000, DEFAULT_SETTINGS.feedCacheTtlMs)
   };
 }
 
@@ -250,6 +286,72 @@ function normalizeDomainScores(scores) {
     .filter(([domain]) => Boolean(domain)));
 }
 
+function normalizeSourceStates(sourceStates) {
+  if (!sourceStates || typeof sourceStates !== "object" || Array.isArray(sourceStates)) {
+    return {};
+  }
+
+  return Object.fromEntries(Object.entries(sourceStates)
+    .filter(([key, value]) => (
+      typeof key === "string" &&
+      (key.startsWith("url:") || key.startsWith("rss:")) &&
+      typeof value === "boolean"
+    )));
+}
+
+function normalizeFeedCache(feedCache) {
+  if (!feedCache || typeof feedCache !== "object" || Array.isArray(feedCache)) {
+    return {};
+  }
+
+  return Object.fromEntries(Object.values(feedCache)
+    .map(normalizeFeedCacheEntry)
+    .filter(Boolean)
+    .map((entry) => [entry.sourceUrl, entry]));
+}
+
+function normalizeFeedCacheEntry(entry) {
+  if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+    return null;
+  }
+
+  const sourceUrl = normalizeUrl(entry.sourceUrl);
+  if (!sourceUrl) {
+    return null;
+  }
+
+  return {
+    sourceUrl,
+    sourceName: typeof entry.sourceName === "string" ? entry.sourceName : sourceUrl,
+    fetchedAt: typeof entry.fetchedAt === "string" ? entry.fetchedAt : "",
+    error: typeof entry.error === "string" ? entry.error : "",
+    items: Array.isArray(entry.items)
+      ? entry.items.map(normalizeFeedItem).filter(Boolean).slice(0, 25)
+      : []
+  };
+}
+
+function normalizeFeedItem(item) {
+  if (!item || typeof item !== "object" || Array.isArray(item)) {
+    return null;
+  }
+
+  const url = normalizeUrl(item.url);
+  if (!url) {
+    return null;
+  }
+
+  return {
+    title: typeof item.title === "string" ? item.title : "",
+    url,
+    tags: Array.isArray(item.tags)
+      ? item.tags.filter((tag) => INTERESTS.includes(tag))
+      : [],
+    sourceType: "rss",
+    sourceName: typeof item.sourceName === "string" ? item.sourceName : ""
+  };
+}
+
 function normalizeLastStumble(lastStumble) {
   if (!lastStumble || typeof lastStumble !== "object" || Array.isArray(lastStumble)) {
     return null;
@@ -292,4 +394,74 @@ function renderSavedState(settings) {
   document.getElementById("savedChaos").textContent = String(settings.chaos);
   document.getElementById("savedBlocked").textContent = String(settings.blockedDomains.length);
   document.getElementById("savedVisited").textContent = String(settings.visitedUrls.length);
+}
+
+function renderSources(settings) {
+  const container = document.getElementById("sourceList");
+  container.textContent = "";
+
+  if (!sources.length) {
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent = "No sources found.";
+    container.appendChild(empty);
+    return;
+  }
+
+  const sourceStates = window.StumblrFeeds
+    ? window.StumblrFeeds.sourceStatesFromSources(sources, settings)
+    : settings.sourceStates;
+
+  for (const source of sources) {
+    const key = window.StumblrFeeds.sourceKey(source);
+    const row = document.createElement("label");
+    row.className = "source-row";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.name = "source";
+    checkbox.value = key;
+    checkbox.checked = sourceStates[key] !== false;
+
+    const details = document.createElement("span");
+    details.className = "source-details";
+
+    const name = document.createElement("span");
+    name.className = "source-name";
+    name.textContent = source.name;
+
+    const meta = document.createElement("span");
+    meta.className = "source-meta";
+    meta.textContent = `${source.type.toUpperCase()} · ${source.tags.join(", ") || "untagged"}`;
+
+    details.append(name, meta);
+    row.append(checkbox, details);
+    container.appendChild(row);
+  }
+
+  renderLastFeedRefresh(settings);
+}
+
+function renderLastFeedRefresh(settings) {
+  const lastRefresh = document.getElementById("lastFeedRefresh");
+  const itemCount = Object.values(settings.feedCache)
+    .reduce((total, entry) => total + entry.items.length, 0);
+  const date = settings.lastFeedRefreshAt ? new Date(settings.lastFeedRefreshAt) : null;
+  const when = date && !Number.isNaN(date.getTime())
+    ? date.toLocaleString()
+    : "Never refreshed";
+
+  lastRefresh.textContent = `${when} · ${itemCount} cached feed items`;
+}
+
+function readSourceStatesFromForm() {
+  return Object.fromEntries([...document.querySelectorAll("input[name='source']")]
+    .map((checkbox) => [checkbox.value, checkbox.checked]));
+}
+
+function setSourceControlsDisabled(disabled) {
+  document.getElementById("refreshFeedsButton").disabled = disabled;
+  for (const checkbox of document.querySelectorAll("input[name='source']")) {
+    checkbox.disabled = disabled;
+  }
 }

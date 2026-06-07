@@ -6,7 +6,11 @@ const DEFAULT_SETTINGS = {
   likedUrls: [],
   dislikedUrls: [],
   domainScores: {},
-  lastStumble: null
+  lastStumble: null,
+  sourceStates: {},
+  feedCache: {},
+  lastFeedRefreshAt: "",
+  feedCacheTtlMs: 6 * 60 * 60 * 1000
 };
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -34,8 +38,33 @@ async function renderPopupState() {
       : DEFAULT_SETTINGS.interests;
     renderInterests(interests);
     renderLastStumble(settings.lastStumble);
+    renderFeedbackTarget();
   } catch (error) {
     setStatus("Could not load local Stumblr settings.", "error");
+  }
+}
+
+async function renderFeedbackTarget() {
+  const target = document.getElementById("feedbackTarget");
+  target.textContent = "Checking current tab...";
+
+  try {
+    const response = await chrome.runtime.sendMessage({ type: "GET_FEEDBACK_TARGET" });
+    const feedbackTarget = response?.target;
+
+    if (!response?.ok || !feedbackTarget?.domain) {
+      target.textContent = "No rateable page or last stumble found.";
+      target.dataset.tone = "error";
+      return;
+    }
+
+    target.dataset.tone = feedbackTarget.source === "activeTab" ? "active" : "fallback";
+    target.textContent = feedbackTarget.source === "activeTab"
+      ? `Current tab: ${feedbackTarget.domain}`
+      : `Fallback: ${feedbackTarget.domain} · ${feedbackTarget.url}`;
+  } catch (error) {
+    target.textContent = "Could not detect feedback target.";
+    target.dataset.tone = "error";
   }
 }
 
@@ -87,6 +116,14 @@ async function sendAction(type, payload = {}) {
   setButtonsDisabled(true);
 
   try {
+    if (type === "STUMBLE" && window.StumblrFeeds) {
+      try {
+        await window.StumblrFeeds.refreshFeeds();
+      } catch (error) {
+        // Stumbling should still work from static URLs or existing feed cache.
+      }
+    }
+
     const response = await chrome.runtime.sendMessage({ type, ...payload });
     setStatus(response?.message || "Done.", response?.ok === false ? "error" : "success");
   } catch (error) {

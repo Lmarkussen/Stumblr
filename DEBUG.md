@@ -54,3 +54,28 @@
    ```
 
 9. Use the options page to export settings JSON before testing resets or imports.
+
+## Thumbs up/down or block cannot find a page
+
+If **Thumbs up**, **Thumbs down**, or **Block this domain** reports that no page was found:
+
+1. Confirm the active tab is a normal `http://` or `https://` page.
+2. Chrome internal pages and unsupported URLs are intentionally ignored:
+   - `chrome:`
+   - `chrome-extension:`
+   - `about:`
+   - `file:`
+   - `data:`
+   - `javascript:`
+3. Confirm `manifest.json` includes the permissions needed to read the active tab URL:
+   - `storage`
+   - `tabs`
+4. Open the Stumblr popup and check **Feedback target**.
+5. If the current tab URL is unavailable, Stumblr falls back to the stored `lastStumble` candidate.
+6. Inspect stored fallback data from the service worker console:
+
+   ```js
+   chrome.storage.local.get(["lastStumble", "likedUrls", "dislikedUrls", "blockedDomains", "domainScores"]).then(console.log)
+   ```
+
+7. If `lastStumble` is empty, click **Stumble** once from a normal webpage, reopen the popup, and try feedback again.
