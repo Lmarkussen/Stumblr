@@ -13,7 +13,7 @@
   "options_page": "options.html",
   "permissions": [
     "storage",
-    "activeTab"
+    "tabs"
   ],
   "host_permissions": [
     "https://hnrss.org/*",

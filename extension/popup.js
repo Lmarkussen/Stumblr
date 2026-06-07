@@ -38,8 +38,33 @@ async function renderPopupState() {
       : DEFAULT_SETTINGS.interests;
     renderInterests(interests);
     renderLastStumble(settings.lastStumble);
+    renderFeedbackTarget();
   } catch (error) {
     setStatus("Could not load local Stumblr settings.", "error");
+  }
+}
+
+async function renderFeedbackTarget() {
+  const target = document.getElementById("feedbackTarget");
+  target.textContent = "Checking current tab...";
+
+  try {
+    const response = await chrome.runtime.sendMessage({ type: "GET_FEEDBACK_TARGET" });
+    const feedbackTarget = response?.target;
+
+    if (!response?.ok || !feedbackTarget?.domain) {
+      target.textContent = "No rateable page or last stumble found.";
+      target.dataset.tone = "error";
+      return;
+    }
+
+    target.dataset.tone = feedbackTarget.source === "activeTab" ? "active" : "fallback";
+    target.textContent = feedbackTarget.source === "activeTab"
+      ? `Current tab: ${feedbackTarget.domain}`
+      : `Fallback: ${feedbackTarget.domain} · ${feedbackTarget.url}`;
+  } catch (error) {
+    target.textContent = "Could not detect feedback target.";
+    target.dataset.tone = "error";
   }
 }
 

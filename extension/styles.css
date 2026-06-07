@@ -192,6 +192,31 @@ button:disabled {
   background: var(--panel);
 }
 
+.target-panel {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  background: var(--panel);
+}
+
+.target-text {
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.target-text[data-tone="active"] {
+  color: var(--success-text);
+}
+
+.target-text[data-tone="fallback"] {
+  color: var(--accent);
+}
+
+.target-text[data-tone="error"] {
+  color: var(--error-text);
+}
+
 .last-stumble-details {
   display: grid;
   gap: 8px;

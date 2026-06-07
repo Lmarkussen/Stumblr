@@ -48,6 +48,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
+  if (message?.type === "GET_FEEDBACK_TARGET") {
+    respondSafely(getFeedbackTarget, sendResponse);
+    return true;
+  }
+
   return false;
 });
 
@@ -202,12 +207,16 @@ function buildLastStumble(site, settings) {
   const matchingTags = site.tags.filter((tag) => settings.interests.includes(tag));
   const domain = domainFromUrl(site.url);
   const domainScore = settings.domainScores[domain] || 0;
+  const score = scoreSite(site, settings);
 
   return {
     title: site.title || site.name || "",
     url: site.url,
+    sourceName: site.sourceName || site.name || site.title || "",
+    sourceType: site.sourceType || site.type || "url",
     tags: site.tags,
     reason: explainSelection(matchingTags, domainScore, settings.chaos, site.sourceType),
+    score,
     selectedAt: new Date().toISOString()
   };
 }
@@ -261,15 +270,15 @@ async function rateCurrentTab(value) {
     return { ok: false, message: "Invalid feedback value." };
   }
 
-  const activeTab = await getActiveTab();
-  const url = normalizeUrl(activeTab?.url);
-  const domain = domainFromUrl(url);
+  const settings = await ensureSettings();
+  const target = await resolveFeedbackTarget(settings);
+  const url = target?.url || "";
+  const domain = target?.domain || "";
 
   if (!url || !domain) {
     return { ok: false, message: "No rateable page found." };
   }
 
-  const settings = await ensureSettings();
   const likedUrls = value > 0
     ? pushUnique(url, settings.likedUrls).slice(0, MAX_HISTORY_ITEMS)
     : settings.likedUrls.filter((likedUrl) => likedUrl !== url);
@@ -290,18 +299,39 @@ async function rateCurrentTab(value) {
 }
 
 async function blockCurrentDomain() {
-  const activeTab = await getActiveTab();
-  const domain = domainFromUrl(normalizeUrl(activeTab?.url));
+  const settings = await ensureSettings();
+  const target = await resolveFeedbackTarget(settings);
+  const domain = target?.domain || "";
 
   if (!domain) {
     return { ok: false, message: "No blockable domain found." };
   }
 
-  const settings = await ensureSettings();
   const blockedDomains = pushUnique(domain, settings.blockedDomains);
   await chrome.storage.local.set({ blockedDomains });
 
   return { ok: true, message: `Blocked ${domain}.` };
+}
+
+async function getFeedbackTarget() {
+  const settings = await ensureSettings();
+  const target = await resolveFeedbackTarget(settings);
+
+  if (!target) {
+    return {
+      ok: false,
+      message: "No rateable page found.",
+      target: null
+    };
+  }
+
+  return {
+    ok: true,
+    message: target.source === "activeTab"
+      ? `Current tab: ${target.domain}`
+      : `Using last stumble: ${target.domain}`,
+    target
+  };
 }
 
 async function recordVisitedUrl(url, settings, lastStumble) {
@@ -316,6 +346,40 @@ async function getActiveTab() {
   } catch (error) {
     return null;
   }
+}
+
+async function resolveFeedbackTarget(settings) {
+  const activeUrl = await getActiveTabHttpUrl();
+  const activeDomain = domainFromUrl(activeUrl);
+
+  if (activeUrl && activeDomain) {
+    return {
+      url: activeUrl,
+      domain: activeDomain,
+      source: "activeTab"
+    };
+  }
+
+  const fallbackUrl = normalizeUrl(settings.lastStumble?.url);
+  const fallbackDomain = domainFromUrl(fallbackUrl);
+
+  if (fallbackUrl && fallbackDomain) {
+    return {
+      url: fallbackUrl,
+      domain: fallbackDomain,
+      source: "lastStumble",
+      sourceName: settings.lastStumble?.sourceName || "",
+      sourceType: settings.lastStumble?.sourceType || "",
+      selectedAt: settings.lastStumble?.selectedAt || ""
+    };
+  }
+
+  return null;
+}
+
+async function getActiveTabHttpUrl() {
+  const activeTab = await getActiveTab();
+  return normalizeUrl(activeTab?.url);
 }
 
 function domainFromUrl(url) {
@@ -512,8 +576,11 @@ function normalizeLastStumble(lastStumble) {
   return {
     title: typeof lastStumble.title === "string" ? lastStumble.title : "",
     url,
+    sourceName: typeof lastStumble.sourceName === "string" ? lastStumble.sourceName : "",
+    sourceType: typeof lastStumble.sourceType === "string" ? lastStumble.sourceType : "",
     tags: arrayOrDefault(lastStumble.tags, []).filter((tag) => INTERESTS.includes(tag)),
     reason: typeof lastStumble.reason === "string" ? lastStumble.reason : "",
+    score: clampNumber(lastStumble.score, 0, 1000, 0),
     selectedAt: typeof lastStumble.selectedAt === "string" ? lastStumble.selectedAt : ""
   };
 }
