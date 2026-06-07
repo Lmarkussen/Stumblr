@@ -51,6 +51,8 @@
     "https://isc.sans.edu/*",
     "https://go.dev/*",
     "https://blog.python.org/*",
-    "https://blog.rust-lang.org/*"
+    "https://blog.rust-lang.org/*",
+    "https://hacks.mozilla.org/*",
+    "https://fedoramagazine.org/*"
   ]
 }

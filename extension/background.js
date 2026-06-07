@@ -86,6 +86,8 @@ const DEFAULT_SETTINGS = {
   domainScores: {},
   lastStumble: null,
   recentStumbles: [],
+  recentDomains: [],
+  recentSources: [],
   sourceStates: {},
   feedCache: {},
   lastFeedRefreshAt: "",
@@ -95,6 +97,10 @@ const DEFAULT_SETTINGS = {
 
 const MAX_HISTORY_ITEMS = 1000;
 const RECENT_STUMBLES_LIMIT = 25;
+const RECENT_DOMAINS_LIMIT = 15;
+const RECENT_SOURCES_LIMIT = 15;
+const MAX_FEED_ITEMS_PER_SOURCE = 75;
+const MAX_SOURCE_POOL_SHARE = 0.2;
 const TRACKING_PARAMS = new Set([
   "utm_source",
   "utm_medium",
@@ -136,6 +142,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
+  if (message?.type === "GET_DIAGNOSTICS") {
+    respondSafely(getDiagnostics, sendResponse);
+    return true;
+  }
+
   return false;
 });
 
@@ -172,6 +183,8 @@ function normalizeSettings(settings) {
     domainScores: normalizeDomainScores(settings.domainScores),
     lastStumble: normalizeLastStumble(settings.lastStumble),
     recentStumbles: normalizeUrlKeys(settings.recentStumbles).slice(0, RECENT_STUMBLES_LIMIT),
+    recentDomains: normalizeDomains(settings.recentDomains).slice(0, RECENT_DOMAINS_LIMIT),
+    recentSources: normalizeSourceNames(settings.recentSources).slice(0, RECENT_SOURCES_LIMIT),
     sourceStates: normalizeSourceStates(settings.sourceStates),
     feedCache: normalizeFeedCache(settings.feedCache),
     lastFeedRefreshAt: typeof settings.lastFeedRefreshAt === "string" ? settings.lastFeedRefreshAt : "",
@@ -239,6 +252,8 @@ function buildCandidatePool(sites, settings) {
   const blockedDomains = new Set(settings.blockedDomains);
   const visitedByKey = new Map(settings.visitedUrls.map((entry) => [entry.key, entry]));
   const recentStumbles = new Set(settings.recentStumbles);
+  const recentDomains = new Set(settings.recentDomains);
+  const recentSources = new Set(settings.recentSources);
   const sources = sites.map(normalizeSource).filter(Boolean);
   const staticSites = sources
     .filter((source) => source.type === "url" && isSourceEnabled(source, settings.sourceStates));
@@ -275,9 +290,20 @@ function buildCandidatePool(sites, settings) {
     };
   }
 
-  const interestPool = matchingSites.length ? matchingSites : validSites;
+  const rawInterestPool = matchingSites.length ? matchingSites : validSites;
+  const interestPool = capCandidatesBySource(rawInterestPool);
   const freshCandidates = interestPool.filter((site) => (
     !visitedByKey.has(site.urlKey) && !recentStumbles.has(site.urlKey)
+  ));
+  const diverseFreshCandidates = freshCandidates.filter((site) => (
+    !recentDomains.has(domainFromUrl(site.url)) &&
+    !recentSources.has(sourceId(site))
+  ));
+  const domainDiverseFreshCandidates = freshCandidates.filter((site) => (
+    !recentDomains.has(domainFromUrl(site.url))
+  ));
+  const sourceDiverseFreshCandidates = freshCandidates.filter((site) => (
+    !recentSources.has(sourceId(site))
   ));
   const olderVisitedCandidates = interestPool
     .filter((site) => visitedByKey.has(site.urlKey) && !recentStumbles.has(site.urlKey))
@@ -289,11 +315,17 @@ function buildCandidatePool(sites, settings) {
     0,
     Math.max(1, Math.ceil(olderVisitedCandidates.length / 3))
   );
-  const pool = freshCandidates.length
-    ? freshCandidates
-    : oldestVisitedCandidates.length
-      ? oldestVisitedCandidates
-      : recentCandidates;
+  const pool = diverseFreshCandidates.length
+    ? diverseFreshCandidates
+    : domainDiverseFreshCandidates.length
+      ? domainDiverseFreshCandidates
+      : sourceDiverseFreshCandidates.length
+        ? sourceDiverseFreshCandidates
+        : freshCandidates.length
+          ? freshCandidates
+          : oldestVisitedCandidates.length
+            ? oldestVisitedCandidates
+            : recentCandidates;
   const repeatReason = freshCandidates.length
     ? "new"
     : "matching pool exhausted";
@@ -307,8 +339,9 @@ function buildCandidatePool(sites, settings) {
     })),
     message: "",
     totalCandidateCount: validSites.length,
-    matchingCandidateCount: interestPool.length,
+    matchingCandidateCount: rawInterestPool.length,
     unvisitedMatchingCandidateCount: freshCandidates.length,
+    diverseUnvisitedMatchingCandidateCount: diverseFreshCandidates.length,
     usingRepeats: repeatReason !== "new"
   };
 }
@@ -321,8 +354,10 @@ function scoreSite(site, settings, visitedByKey = new Map()) {
   const interestScore = matches * 20;
   const tagBreadth = Math.min(site.tags.length, 5);
   const visitPenalty = visitedByKey.has(site.urlKey) ? 15 : 0;
+  const recentDomainPenalty = settings.recentDomains.includes(domain) ? 12 : 0;
+  const recentSourcePenalty = settings.recentSources.includes(sourceId(site)) ? 10 : 0;
 
-  return Math.max(1, 3 + interestScore + tagBreadth + domainScore - visitPenalty);
+  return Math.max(1, 3 + interestScore + tagBreadth + domainScore - visitPenalty - recentDomainPenalty - recentSourcePenalty);
 }
 
 function candidateMatchesSelectedInterests(candidate, selectedInterests) {
@@ -352,7 +387,8 @@ function buildFeedCandidates(sources, settings) {
       tags: item.tags,
       sourceType: "rss",
       sourceName: entry.sourceName,
-      sourceUrl: entry.sourceUrl
+      sourceUrl: entry.sourceUrl,
+      publishedAt: item.publishedAt || ""
     })));
 }
 
@@ -378,7 +414,8 @@ function buildLastStumble(site, settings, result = {}) {
     poolStats: {
       totalCandidates: result.totalCandidateCount || 0,
       matchingCandidates: result.matchingCandidateCount || 0,
-      unvisitedMatchingCandidates: result.unvisitedMatchingCandidateCount || 0
+      unvisitedMatchingCandidates: result.unvisitedMatchingCandidateCount || 0,
+      diverseUnvisitedMatchingCandidates: result.diverseUnvisitedMatchingCandidateCount || 0
     },
     selectedAt: new Date().toISOString()
   };
@@ -519,8 +556,82 @@ async function recordVisitedUrl(url, settings, lastStumble) {
     .slice(0, MAX_HISTORY_ITEMS);
   const recentStumbles = [key, ...settings.recentStumbles.filter((item) => item !== key)]
     .slice(0, RECENT_STUMBLES_LIMIT);
+  const domain = domainFromUrl(url);
+  const sourceName = normalizeSourceName(lastStumble?.sourceName || "");
+  const recentDomains = domain
+    ? [domain, ...settings.recentDomains.filter((item) => item !== domain)].slice(0, RECENT_DOMAINS_LIMIT)
+    : settings.recentDomains;
+  const recentSources = sourceName
+    ? [sourceName, ...settings.recentSources.filter((item) => item !== sourceName)].slice(0, RECENT_SOURCES_LIMIT)
+    : settings.recentSources;
 
-  await chrome.storage.local.set({ visitedUrls, recentStumbles, lastStumble });
+  await chrome.storage.local.set({ visitedUrls, recentStumbles, recentDomains, recentSources, lastStumble });
+}
+
+async function getDiagnostics() {
+  const settings = await ensureSettings();
+  const sites = await loadSeedSites();
+  const sources = sites.map(normalizeSource).filter(Boolean);
+  const sourceStates = settings.sourceStates;
+  const enabledSources = sources.filter((source) => isSourceEnabled(source, sourceStates));
+  const staticCandidates = enabledSources.filter((source) => source.type === "url");
+  const rssCandidates = buildFeedCandidates(sources, settings)
+    .filter((site) => isSourceEnabled({ type: "rss", url: site.sourceUrl, enabled: true }, sourceStates));
+  const blockedDomains = new Set(settings.blockedDomains);
+  const validCandidates = uniqueCandidatesByKey([...staticCandidates, ...rssCandidates]
+    .filter((site) => site?.url && Array.isArray(site.tags))
+    .map((site) => ({ ...site, urlKey: normalizeUrlForComparison(site.url) }))
+    .filter((site) => site.urlKey)
+    .filter((site) => {
+      const domain = domainFromUrl(site.url);
+      return domain && !isDomainBlocked(domain, blockedDomains);
+    }));
+  const matchingCandidates = validCandidates.filter((candidate) => (
+    candidateMatchesSelectedInterests(candidate, settings.interests)
+  ));
+  const visitedByKey = new Map(settings.visitedUrls.map((entry) => [entry.key, entry]));
+  const recentStumbles = new Set(settings.recentStumbles);
+  const unvisitedMatchingCandidates = matchingCandidates.filter((candidate) => (
+    !visitedByKey.has(candidate.urlKey) && !recentStumbles.has(candidate.urlKey)
+  ));
+  const recentDomains = new Set(settings.recentDomains);
+  const recentSources = new Set(settings.recentSources);
+  const diverseUnvisitedMatchingCandidates = unvisitedMatchingCandidates.filter((candidate) => (
+    !recentDomains.has(domainFromUrl(candidate.url)) &&
+    !recentSources.has(sourceId(candidate))
+  ));
+  const countsByInterest = Object.fromEntries(INTERESTS.map((interest) => [interest, 0]));
+
+  for (const candidate of validCandidates) {
+    for (const tag of candidate.tags) {
+      if (tag in countsByInterest) {
+        countsByInterest[tag] += 1;
+      }
+    }
+  }
+
+  const sortedInterests = Object.entries(countsByInterest).sort((left, right) => (
+    right[1] - left[1] || left[0].localeCompare(right[0])
+  ));
+
+  return {
+    ok: true,
+    diagnostics: {
+      totalSourceCount: sources.length,
+      enabledSourceCount: enabledSources.length,
+      totalStaticUrlCandidates: staticCandidates.length,
+      totalCachedRssCandidates: rssCandidates.length,
+      totalValidCandidates: validCandidates.length,
+      matchingCandidates: matchingCandidates.length,
+      unvisitedMatchingCandidates: unvisitedMatchingCandidates.length,
+      diverseUnvisitedMatchingCandidates: diverseUnvisitedMatchingCandidates.length,
+      recentStumblesCount: settings.recentStumbles.length,
+      recentDomainsCount: settings.recentDomains.length,
+      recentSourcesCount: settings.recentSources.length,
+      topInterestsByCandidateCount: sortedInterests.slice(0, 10).map(([interest, count]) => ({ interest, count })),
+      zeroCandidateInterests: sortedInterests.filter(([, count]) => count === 0).map(([interest]) => interest)
+    }
+  };
 }
 
 async function getActiveTab() {
@@ -615,6 +726,20 @@ function sourceKey(source) {
 function isSourceEnabled(source, sourceStates) {
   const key = sourceKey(source);
   return typeof sourceStates[key] === "boolean" ? sourceStates[key] : source.enabled !== false;
+}
+
+function sourceId(site) {
+  return normalizeSourceName(site.sourceName || site.name || site.sourceUrl || site.url || "");
+}
+
+function normalizeSourceName(value) {
+  return String(value || "").trim().toLowerCase();
+}
+
+function normalizeSourceNames(values) {
+  return unique(arrayOrDefault(values, [])
+    .map(normalizeSourceName)
+    .filter(Boolean));
 }
 
 function normalizeDomainInput(value) {
@@ -805,7 +930,7 @@ function normalizeFeedCacheEntry(entry) {
     items: arrayOrDefault(entry.items, [])
       .map(normalizeFeedItem)
       .filter(Boolean)
-      .slice(0, 25)
+      .slice(0, MAX_FEED_ITEMS_PER_SOURCE)
   };
 }
 
@@ -824,7 +949,8 @@ function normalizeFeedItem(item) {
     url,
     tags: arrayOrDefault(item.tags, []).filter((tag) => INTERESTS.includes(tag)),
     sourceType: "rss",
-    sourceName: typeof item.sourceName === "string" ? item.sourceName : ""
+    sourceName: typeof item.sourceName === "string" ? item.sourceName : "",
+    publishedAt: typeof item.publishedAt === "string" ? item.publishedAt : ""
   };
 }
 
@@ -863,8 +989,34 @@ function normalizePoolStats(poolStats) {
   return {
     totalCandidates: clampNumber(poolStats.totalCandidates, 0, 100000, 0),
     matchingCandidates: clampNumber(poolStats.matchingCandidates, 0, 100000, 0),
-    unvisitedMatchingCandidates: clampNumber(poolStats.unvisitedMatchingCandidates, 0, 100000, 0)
+    unvisitedMatchingCandidates: clampNumber(poolStats.unvisitedMatchingCandidates, 0, 100000, 0),
+    diverseUnvisitedMatchingCandidates: clampNumber(poolStats.diverseUnvisitedMatchingCandidates, 0, 100000, 0)
   };
+}
+
+function capCandidatesBySource(candidates) {
+  if (candidates.length < 10) {
+    return candidates;
+  }
+
+  const groups = new Map();
+  for (const candidate of candidates) {
+    const key = sourceId(candidate);
+    groups.set(key, [...(groups.get(key) || []), candidate]);
+  }
+
+  if (groups.size < 2) {
+    return candidates;
+  }
+
+  const cap = Math.max(3, Math.ceil(candidates.length * MAX_SOURCE_POOL_SHARE));
+  const capped = [];
+
+  for (const group of groups.values()) {
+    capped.push(...group.slice(0, cap));
+  }
+
+  return capped.length >= Math.min(candidates.length, groups.size * 2) ? capped : candidates;
 }
 
 function uniqueCandidatesByKey(candidates) {

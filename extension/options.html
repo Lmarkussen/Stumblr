@@ -47,7 +47,10 @@
         </section>
 
         <section class="section saved-state">
-          <h2>Saved state</h2>
+          <div class="source-toolbar">
+            <h2>Saved state and diagnostics</h2>
+            <button id="diagnosticsButton" type="button">Recalculate diagnostics</button>
+          </div>
           <dl class="state-grid">
             <div>
               <dt>Interests</dt>
@@ -70,6 +73,30 @@
               <dd id="savedRecentStumbles">-</dd>
             </div>
             <div>
+              <dt>Recent domains</dt>
+              <dd id="savedRecentDomains">-</dd>
+            </div>
+            <div>
+              <dt>Recent sources</dt>
+              <dd id="savedRecentSources">-</dd>
+            </div>
+            <div>
+              <dt>Total sources</dt>
+              <dd id="diagnosticTotalSources">-</dd>
+            </div>
+            <div>
+              <dt>Enabled sources</dt>
+              <dd id="diagnosticEnabledSources">-</dd>
+            </div>
+            <div>
+              <dt>Static candidates</dt>
+              <dd id="diagnosticStaticCandidates">-</dd>
+            </div>
+            <div>
+              <dt>RSS candidates</dt>
+              <dd id="diagnosticRssCandidates">-</dd>
+            </div>
+            <div>
               <dt>Total candidates</dt>
               <dd id="savedTotalCandidates">-</dd>
             </div>
@@ -80,6 +107,18 @@
             <div>
               <dt>Fresh matches</dt>
               <dd id="savedUnvisitedCandidates">-</dd>
+            </div>
+            <div>
+              <dt>Diverse fresh matches</dt>
+              <dd id="diagnosticDiverseFreshCandidates">-</dd>
+            </div>
+            <div>
+              <dt>Top interests</dt>
+              <dd id="diagnosticTopInterests">-</dd>
+            </div>
+            <div>
+              <dt>Zero-candidate interests</dt>
+              <dd id="diagnosticZeroInterests">-</dd>
             </div>
           </dl>
         </section>

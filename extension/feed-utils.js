@@ -1,6 +1,6 @@
 (function () {
   const FEED_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
-  const MAX_FEED_ITEMS_PER_SOURCE = 25;
+  const MAX_FEED_ITEMS_PER_SOURCE = 75;
 
   async function loadSources() {
     try {
@@ -137,6 +137,7 @@
       .map((item) => ({
         title: textFrom(item, "title") || source.name,
         url: normalizeUrl(textFrom(item, "link")),
+        publishedAt: publishedAtFrom(item),
         tags: source.tags,
         sourceType: "rss",
         sourceName: source.name
@@ -146,6 +147,7 @@
       .map((entry) => ({
         title: textFrom(entry, "title") || source.name,
         url: normalizeUrl(atomLinkFrom(entry)),
+        publishedAt: publishedAtFrom(entry),
         tags: source.tags,
         sourceType: "rss",
         sourceName: source.name
@@ -164,6 +166,15 @@
 
   function textFrom(node, selector) {
     return node.querySelector(selector)?.textContent?.trim() || "";
+  }
+
+  function publishedAtFrom(node) {
+    const value = textFrom(node, "pubDate") ||
+      textFrom(node, "published") ||
+      textFrom(node, "updated") ||
+      textFrom(node, "date");
+    const time = Date.parse(value);
+    return Number.isFinite(time) ? new Date(time).toISOString() : "";
   }
 
   function normalizeFeedCache(cache) {
@@ -199,12 +210,40 @@
   function uniqueByUrl(items) {
     const seen = new Set();
     return items.filter((item) => {
-      if (!item.url || seen.has(item.url)) {
+      const key = normalizeUrlForComparison(item.url);
+      if (!key || seen.has(key)) {
         return false;
       }
-      seen.add(item.url);
+      seen.add(key);
       return true;
     });
+  }
+
+  function normalizeUrlForComparison(value) {
+    const url = normalizeUrl(value);
+    if (!url) {
+      return "";
+    }
+
+    try {
+      const parsed = new URL(url);
+      parsed.hash = "";
+      parsed.hostname = parsed.hostname.toLowerCase();
+
+      for (const param of ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "fbclid", "gclid"]) {
+        parsed.searchParams.delete(param);
+      }
+
+      parsed.searchParams.sort();
+
+      if (parsed.pathname.length > 1 && parsed.pathname.endsWith("/")) {
+        parsed.pathname = parsed.pathname.slice(0, -1);
+      }
+
+      return parsed.href;
+    } catch (error) {
+      return "";
+    }
   }
 
   window.StumblrFeeds = {

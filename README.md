@@ -105,7 +105,13 @@ Security and pentesting sources are curated for education, research, advisories,
 
 Stumblr avoids repeats by storing normalized visited URL keys and a small local `recentStumbles` list. It removes fragments, lowercases hostnames, trims safe trailing slashes, and strips common tracking parameters such as `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content`, `fbclid`, and `gclid` before comparing URLs. Fresh matching URLs are preferred. Repeats happen only when matching sources are exhausted, and then Stumblr prefers older visited URLs over recent ones.
 
+Stumblr also tracks recent domains and recent source names locally. When enough alternatives exist, it avoids recently used URLs, then recently used domains, then recently used sources. Cached RSS/Atom items expand the pool, and source caps keep one noisy source or feed from dominating a narrow interest.
+
+Repeats can still happen when selected interests are very narrow, feeds are stale or empty, many domains are blocked, or the matching pool has been exhausted by repeated testing. To improve freshness, enable related interests, refresh feeds in Options, enable more sources, or clear local extension storage during repetitive testing.
+
 The Options page includes **Allow off-topic fallback when no matches exist**. It is disabled by default. When disabled, Stumblr will show a clear message instead of opening unrelated pages. When enabled, unrelated fallback is only used after no matching candidates exist.
+
+Options includes **Recalculate diagnostics**. It shows source counts, static and RSS candidate counts, valid and matching candidates, fresh matches, recent URL/domain/source counts, top interests by candidate count, and any interests with zero candidates.
 
 ## RSS Manual Testing
 
@@ -179,13 +185,13 @@ The bundled sources include curated security references such as OWASP, PortSwigg
 
 ## Feed cache
 
-Feed items are stored in `chrome.storage.local` under `feedCache`. Stumblr avoids refetching the same feed too often with a default cache TTL of 6 hours.
+Feed items are stored in `chrome.storage.local` under `feedCache`. Stumblr avoids refetching the same feed too often with a default cache TTL of 6 hours. Each feed caches up to 75 normalized item URLs with title, source metadata, tags, and published date when the feed provides one.
 
 The popup attempts a TTL-respecting feed refresh before stumbling. The options page has **Refresh feeds now** for a forced refresh. If one or more feeds fail, Stumblr keeps existing cached items when available and continues using static URL sources.
 
 ## Stumble scoring
 
-Each source and cached feed item has tags. Stumblr filters disabled sources and blocked domains, prefers fresh unvisited matching URLs, scores each remaining candidate by matching tags to selected interests, adds the local domain score from thumbs up/down feedback, and then chooses a candidate.
+Each source and cached feed item has tags. Stumblr filters disabled sources and blocked domains, prefers fresh unvisited matching URLs, avoids recently used domains and sources when alternatives exist, caps oversized per-source candidate groups, scores each remaining candidate by matching tags to selected interests, adds the local domain score from thumbs up/down feedback, and then chooses a candidate.
 
 Low chaos favors weighted matches. High chaos increases the chance of ignoring weights and picking randomly from the filtered pool. Chaos does not bypass interest filtering or repeat protection; it only applies after the eligible pool has been chosen.
 
@@ -220,6 +226,7 @@ There is no backend in this MVP. A future backend could host signed seed packs o
 - Enable off-topic fallback: unrelated fallback is allowed only when no matches exist.
 - Click Stumble repeatedly with a narrow interest. Stumblr should prefer fresh matching URLs and only repeat when the matching pool is exhausted.
 - If repeats happen, expand interests or refresh feeds to add more fresh matching candidates.
+- Open Options and click **Recalculate diagnostics** to inspect matching and fresh candidate counts.
 
 ## UI Theme Tests
 

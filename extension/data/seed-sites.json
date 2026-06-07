@@ -1713,6 +1713,1658 @@
         "diy"
       ],
       "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "picoCTF",
+      "url": "https://picoctf.org/",
+      "tags": [
+        "security",
+        "ctf",
+        "cryptography",
+        "reverse-engineering",
+        "exploit-dev"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "OverTheWire Wargames",
+      "url": "https://overthewire.org/wargames/",
+      "tags": [
+        "security",
+        "ctf",
+        "linux",
+        "terminal",
+        "pentesting"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "CryptoHack",
+      "url": "https://cryptohack.org/",
+      "tags": [
+        "security",
+        "ctf",
+        "cryptography",
+        "programming"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "pwn.college",
+      "url": "https://pwn.college/",
+      "tags": [
+        "security",
+        "ctf",
+        "exploit-dev",
+        "reverse-engineering",
+        "linux"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Root-Me",
+      "url": "https://www.root-me.org/",
+      "tags": [
+        "security",
+        "ctf",
+        "web-security",
+        "pentesting",
+        "reverse-engineering"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Exploit Education",
+      "url": "https://exploit.education/",
+      "tags": [
+        "security",
+        "exploit-dev",
+        "reverse-engineering",
+        "linux",
+        "ctf"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Open Security Training2",
+      "url": "https://p.ost2.fyi/",
+      "tags": [
+        "security",
+        "reverse-engineering",
+        "exploit-dev",
+        "malware-analysis",
+        "programming"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Malware Unicorn Reverse Engineering",
+      "url": "https://malwareunicorn.org/workshops/re101.html",
+      "tags": [
+        "security",
+        "malware-analysis",
+        "reverse-engineering",
+        "forensics"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "REMnux Documentation",
+      "url": "https://docs.remnux.org/",
+      "tags": [
+        "security",
+        "malware-analysis",
+        "forensics",
+        "incident-response",
+        "linux"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "YARA Documentation",
+      "url": "https://yara.readthedocs.io/",
+      "tags": [
+        "security",
+        "malware-analysis",
+        "forensics",
+        "threat-intel",
+        "blue-team"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Sigma HQ",
+      "url": "https://sigmahq.io/",
+      "tags": [
+        "security",
+        "blue-team",
+        "threat-intel",
+        "incident-response",
+        "open-source"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "OSQuery Documentation",
+      "url": "https://osquery.readthedocs.io/",
+      "tags": [
+        "security",
+        "blue-team",
+        "forensics",
+        "incident-response",
+        "open-source"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "DFIR.training",
+      "url": "https://www.dfir.training/",
+      "tags": [
+        "security",
+        "forensics",
+        "incident-response",
+        "blue-team"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Huntress Blog",
+      "url": "https://www.huntress.com/blog",
+      "tags": [
+        "security",
+        "blue-team",
+        "incident-response",
+        "threat-intel",
+        "malware-analysis"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "CrowdStrike Blog",
+      "url": "https://www.crowdstrike.com/en-us/blog/",
+      "tags": [
+        "security",
+        "threat-intel",
+        "incident-response",
+        "malware-analysis",
+        "blue-team"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Unit 42 Threat Research",
+      "url": "https://unit42.paloaltonetworks.com/",
+      "tags": [
+        "security",
+        "threat-intel",
+        "malware-analysis",
+        "incident-response",
+        "cloud-security"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Wiz Blog",
+      "url": "https://www.wiz.io/blog",
+      "tags": [
+        "security",
+        "cloud-security",
+        "vulnerability-research",
+        "blue-team"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Cloud Security Alliance Blog",
+      "url": "https://cloudsecurityalliance.org/blog",
+      "tags": [
+        "security",
+        "cloud-security",
+        "privacy",
+        "devops"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Kubernetes Security Documentation",
+      "url": "https://kubernetes.io/docs/concepts/security/",
+      "tags": [
+        "security",
+        "cloud-security",
+        "kubernetes",
+        "devops",
+        "sysadmin"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Docker Security Documentation",
+      "url": "https://docs.docker.com/engine/security/",
+      "tags": [
+        "security",
+        "docker",
+        "devops",
+        "sysadmin"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "BloodHound Documentation",
+      "url": "https://support.bloodhoundenterprise.io/hc/en-us",
+      "tags": [
+        "security",
+        "active-directory",
+        "red-team",
+        "blue-team",
+        "pentesting"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Microsoft AD Security Best Practices",
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/best-practices-for-securing-active-directory",
+      "tags": [
+        "security",
+        "active-directory",
+        "blue-team",
+        "incident-response",
+        "sysadmin"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "ADSecurity",
+      "url": "https://adsecurity.org/",
+      "tags": [
+        "security",
+        "active-directory",
+        "red-team",
+        "blue-team",
+        "pentesting"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "The Hacker Recipes",
+      "url": "https://www.thehacker.recipes/",
+      "tags": [
+        "security",
+        "active-directory",
+        "pentesting",
+        "red-team"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Web Security Academy Labs",
+      "url": "https://portswigger.net/web-security/all-labs",
+      "tags": [
+        "security",
+        "web-security",
+        "appsec",
+        "bug-bounty",
+        "pentesting"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Bugcrowd University",
+      "url": "https://www.bugcrowd.com/hackers/bugcrowd-university/",
+      "tags": [
+        "security",
+        "bug-bounty",
+        "web-security",
+        "appsec",
+        "pentesting"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "HackerOne Hacktivity",
+      "url": "https://hackerone.com/hacktivity",
+      "tags": [
+        "security",
+        "bug-bounty",
+        "web-security",
+        "vulnerability-research"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Project Zero 0day In the Wild",
+      "url": "https://googleprojectzero.github.io/0days-in-the-wild/",
+      "tags": [
+        "security",
+        "vulnerability-research",
+        "exploit-dev",
+        "threat-intel"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "CVE Program",
+      "url": "https://www.cve.org/",
+      "tags": [
+        "security",
+        "vulnerability-research",
+        "threat-intel"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "FIRST CVSS",
+      "url": "https://www.first.org/cvss/",
+      "tags": [
+        "security",
+        "vulnerability-research",
+        "incident-response",
+        "blue-team"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Have I Been Pwned",
+      "url": "https://haveibeenpwned.com/",
+      "tags": [
+        "security",
+        "privacy",
+        "osint",
+        "threat-intel"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Privacy Guides",
+      "url": "https://www.privacyguides.org/",
+      "tags": [
+        "privacy",
+        "security",
+        "cryptography",
+        "open-source"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Signal Blog",
+      "url": "https://signal.org/blog/",
+      "tags": [
+        "privacy",
+        "cryptography",
+        "security",
+        "open-source"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Lets Encrypt Blog",
+      "url": "https://letsencrypt.org/blog/",
+      "tags": [
+        "privacy",
+        "cryptography",
+        "security",
+        "open-source",
+        "sysadmin"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Social-Engineer.org",
+      "url": "https://www.social-engineer.org/",
+      "tags": [
+        "security",
+        "social-engineering",
+        "osint",
+        "privacy"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Hacking Humans Podcast",
+      "url": "https://thecyberwire.com/podcasts/hacking-humans",
+      "tags": [
+        "security",
+        "social-engineering",
+        "privacy",
+        "osint"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "WebAIM Articles",
+      "url": "https://webaim.org/articles/",
+      "tags": [
+        "design",
+        "javascript",
+        "web-security",
+        "programming"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Mozilla Hacks",
+      "url": "https://hacks.mozilla.org/",
+      "tags": [
+        "javascript",
+        "programming",
+        "open-source",
+        "web-security",
+        "design"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "rss",
+      "name": "Mozilla Hacks RSS",
+      "url": "https://hacks.mozilla.org/feed/",
+      "tags": [
+        "javascript",
+        "programming",
+        "open-source",
+        "web-security",
+        "design"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "web.dev",
+      "url": "https://web.dev/",
+      "tags": [
+        "javascript",
+        "programming",
+        "design",
+        "web-security"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Deno Blog",
+      "url": "https://deno.com/blog",
+      "tags": [
+        "javascript",
+        "programming",
+        "open-source",
+        "cli-tools"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Node.js Blog",
+      "url": "https://nodejs.org/en/blog",
+      "tags": [
+        "javascript",
+        "programming",
+        "open-source",
+        "cli-tools"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "PostgreSQL Documentation",
+      "url": "https://www.postgresql.org/docs/",
+      "tags": [
+        "databases",
+        "programming",
+        "open-source",
+        "sysadmin"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "PostgreSQL News",
+      "url": "https://www.postgresql.org/about/news/",
+      "tags": [
+        "databases",
+        "programming",
+        "open-source",
+        "news"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Use The Index Luke",
+      "url": "https://use-the-index-luke.com/",
+      "tags": [
+        "databases",
+        "sqlite",
+        "programming"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "SQLite News",
+      "url": "https://www.sqlite.org/news.html",
+      "tags": [
+        "sqlite",
+        "databases",
+        "programming",
+        "open-source"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "SQLite Query Planner",
+      "url": "https://www.sqlite.org/queryplanner.html",
+      "tags": [
+        "sqlite",
+        "databases",
+        "programming"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Fedora Magazine",
+      "url": "https://fedoramagazine.org/",
+      "tags": [
+        "linux",
+        "sysadmin",
+        "open-source",
+        "devops"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "rss",
+      "name": "Fedora Magazine RSS",
+      "url": "https://fedoramagazine.org/feed/",
+      "tags": [
+        "linux",
+        "sysadmin",
+        "open-source",
+        "devops"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Planet Debian",
+      "url": "https://planet.debian.org/",
+      "tags": [
+        "linux",
+        "sysadmin",
+        "open-source",
+        "programming"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Ubuntu Server Documentation",
+      "url": "https://ubuntu.com/server/docs",
+      "tags": [
+        "linux",
+        "sysadmin",
+        "devops",
+        "terminal"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Red Hat Enable Sysadmin",
+      "url": "https://www.redhat.com/sysadmin/",
+      "tags": [
+        "linux",
+        "sysadmin",
+        "devops",
+        "terminal"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Kubernetes Documentation",
+      "url": "https://kubernetes.io/docs/home/",
+      "tags": [
+        "kubernetes",
+        "devops",
+        "sysadmin",
+        "open-source"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "CNCF Blog",
+      "url": "https://www.cncf.io/blog/",
+      "tags": [
+        "kubernetes",
+        "devops",
+        "docker",
+        "open-source"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Docker Documentation",
+      "url": "https://docs.docker.com/",
+      "tags": [
+        "docker",
+        "devops",
+        "sysadmin",
+        "programming"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Podman Documentation",
+      "url": "https://podman.io/docs",
+      "tags": [
+        "docker",
+        "linux",
+        "devops",
+        "open-source"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "DevOps.com",
+      "url": "https://devops.com/",
+      "tags": [
+        "devops",
+        "sysadmin",
+        "docker",
+        "kubernetes",
+        "news"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Home Assistant Blog",
+      "url": "https://www.home-assistant.io/blog/",
+      "tags": [
+        "self-hosting",
+        "homelab",
+        "open-source",
+        "python"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "ServeTheHome",
+      "url": "https://www.servethehome.com/",
+      "tags": [
+        "homelab",
+        "hardware",
+        "networking",
+        "self-hosting"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Self-Hosted Podcast",
+      "url": "https://selfhosted.show/",
+      "tags": [
+        "self-hosting",
+        "homelab",
+        "linux",
+        "networking"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Awesome Sysadmin",
+      "url": "https://github.com/awesome-foss/awesome-sysadmin",
+      "tags": [
+        "sysadmin",
+        "self-hosting",
+        "open-source",
+        "homelab"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "OpenWrt Documentation",
+      "url": "https://openwrt.org/docs/start",
+      "tags": [
+        "networking",
+        "linux",
+        "sysadmin",
+        "self-hosting"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Wireshark Documentation",
+      "url": "https://www.wireshark.org/docs/",
+      "tags": [
+        "networking",
+        "security",
+        "forensics",
+        "sysadmin"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "APNIC Blog",
+      "url": "https://blog.apnic.net/",
+      "tags": [
+        "networking",
+        "sysadmin",
+        "security",
+        "science"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Command Line Interface Guidelines",
+      "url": "https://clig.dev/",
+      "tags": [
+        "cli-tools",
+        "terminal",
+        "programming",
+        "open-source",
+        "design"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "tldr pages",
+      "url": "https://tldr.sh/",
+      "tags": [
+        "cli-tools",
+        "terminal",
+        "linux",
+        "open-source"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "ShellCheck Wiki",
+      "url": "https://www.shellcheck.net/wiki/Home",
+      "tags": [
+        "terminal",
+        "cli-tools",
+        "linux",
+        "programming"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Charm Blog",
+      "url": "https://charm.sh/blog/",
+      "tags": [
+        "cli-tools",
+        "terminal",
+        "go",
+        "programming",
+        "open-source"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Go by Example",
+      "url": "https://gobyexample.com/",
+      "tags": [
+        "go",
+        "programming",
+        "open-source"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Go Packages",
+      "url": "https://pkg.go.dev/",
+      "tags": [
+        "go",
+        "programming",
+        "open-source"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Real Python",
+      "url": "https://realpython.com/",
+      "tags": [
+        "python",
+        "programming",
+        "machine-learning"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "PyPI Blog",
+      "url": "https://blog.pypi.org/",
+      "tags": [
+        "python",
+        "programming",
+        "open-source",
+        "security"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Rust by Example",
+      "url": "https://doc.rust-lang.org/rust-by-example/",
+      "tags": [
+        "rust",
+        "programming",
+        "open-source"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "This Week in Rust",
+      "url": "https://this-week-in-rust.org/",
+      "tags": [
+        "rust",
+        "programming",
+        "open-source",
+        "news"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Kaggle Learn",
+      "url": "https://www.kaggle.com/learn",
+      "tags": [
+        "machine-learning",
+        "python",
+        "ai",
+        "science"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Papers with Code",
+      "url": "https://paperswithcode.com/",
+      "tags": [
+        "machine-learning",
+        "ai",
+        "programming",
+        "science"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Hackaday.io Projects",
+      "url": "https://hackaday.io/projects",
+      "tags": [
+        "electronics",
+        "hardware",
+        "diy",
+        "programming"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "SparkFun Tutorials",
+      "url": "https://learn.sparkfun.com/tutorials",
+      "tags": [
+        "electronics",
+        "hardware",
+        "diy",
+        "programming"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Arduino Project Hub",
+      "url": "https://projecthub.arduino.cc/",
+      "tags": [
+        "electronics",
+        "hardware",
+        "diy",
+        "programming"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "PCjs Machines",
+      "url": "https://www.pcjs.org/",
+      "tags": [
+        "retro",
+        "history",
+        "hardware",
+        "weird-web"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "WinWorld",
+      "url": "https://winworldpc.com/library",
+      "tags": [
+        "retro",
+        "history",
+        "weird-web"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Video Game History Foundation",
+      "url": "https://gamehistory.org/",
+      "tags": [
+        "gaming",
+        "retro",
+        "history"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Hardcore Gaming 101",
+      "url": "http://www.hardcoregaming101.net/",
+      "tags": [
+        "gaming",
+        "retro",
+        "history"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Games History Collection",
+      "url": "https://www.museumofplay.org/collections/online-collections/",
+      "tags": [
+        "gaming",
+        "retro",
+        "history"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Internet Archive Blog",
+      "url": "https://blog.archive.org/",
+      "tags": [
+        "retro",
+        "history",
+        "weird-web",
+        "books",
+        "movies"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Bored Panda Funny",
+      "url": "https://www.boredpanda.com/funny/",
+      "tags": [
+        "funny",
+        "memes",
+        "photography",
+        "weird-web"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "I Can Has Cheezburger",
+      "url": "https://icanhas.cheezburger.com/",
+      "tags": [
+        "funny",
+        "memes",
+        "weird-web"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "The Pudding",
+      "url": "https://pudding.cool/",
+      "tags": [
+        "weird-web",
+        "design",
+        "science",
+        "art"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "ESA Science & Exploration",
+      "url": "https://www.esa.int/Science_Exploration",
+      "tags": [
+        "science",
+        "space",
+        "nature",
+        "history"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "ESA Space Science",
+      "url": "https://www.esa.int/Science_Exploration/Space_Science",
+      "tags": [
+        "science",
+        "space"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "NOIRLab",
+      "url": "https://noirlab.edu/public/",
+      "tags": [
+        "science",
+        "space",
+        "photography"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Ars Technica Science",
+      "url": "https://arstechnica.com/science/",
+      "tags": [
+        "science",
+        "space",
+        "programming",
+        "news"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Smithsonian Science",
+      "url": "https://www.smithsonianmag.com/science-nature/",
+      "tags": [
+        "science",
+        "history",
+        "nature"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Openverse",
+      "url": "https://openverse.org/",
+      "tags": [
+        "art",
+        "photography",
+        "design",
+        "open-source"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Cooper Hewitt Collection",
+      "url": "https://collection.cooperhewitt.org/",
+      "tags": [
+        "design",
+        "art",
+        "history"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Letterform Archive",
+      "url": "https://letterformarchive.org/",
+      "tags": [
+        "design",
+        "art",
+        "history"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Polygon Retro Gaming",
+      "url": "https://www.polygon.com/retro-gaming",
+      "tags": [
+        "gaming",
+        "retro",
+        "history",
+        "news"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Coin Center",
+      "url": "https://www.coincenter.org/",
+      "tags": [
+        "crypto",
+        "finance",
+        "privacy",
+        "politics"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Bitcoin Optech",
+      "url": "https://bitcoinops.org/",
+      "tags": [
+        "crypto",
+        "programming",
+        "open-source",
+        "cryptography"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Ethereum Blog",
+      "url": "https://blog.ethereum.org/",
+      "tags": [
+        "crypto",
+        "programming",
+        "open-source"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "SEC Investor.gov",
+      "url": "https://www.investor.gov/",
+      "tags": [
+        "finance",
+        "privacy"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "FINRA Investor Insights",
+      "url": "https://www.finra.org/investors/insights",
+      "tags": [
+        "finance",
+        "news"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "NerdWallet Investing",
+      "url": "https://www.nerdwallet.com/investing",
+      "tags": [
+        "finance"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Mayo Clinic Fitness",
+      "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness",
+      "tags": [
+        "fitness",
+        "health",
+        "science"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "NHS Fitness Studio",
+      "url": "https://www.nhs.uk/conditions/nhs-fitness-studio/",
+      "tags": [
+        "fitness",
+        "health"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "ExRx",
+      "url": "https://exrx.net/",
+      "tags": [
+        "fitness",
+        "health",
+        "science"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "American Radio Relay League Learning",
+      "url": "https://learn.arrl.org/",
+      "tags": [
+        "ham-radio",
+        "radio",
+        "electronics"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Ham Radio Crash Course",
+      "url": "https://hamradiocrashcourse.com/",
+      "tags": [
+        "ham-radio",
+        "radio",
+        "electronics",
+        "diy"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Radio Society of Great Britain",
+      "url": "https://rsgb.org/",
+      "tags": [
+        "ham-radio",
+        "radio",
+        "electronics"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "NPR Sports",
+      "url": "https://www.npr.org/sections/sports/",
+      "tags": [
+        "sports",
+        "news"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "The Athletic",
+      "url": "https://www.nytimes.com/athletic/",
+      "tags": [
+        "sports",
+        "news"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Olympics News",
+      "url": "https://olympics.com/en/news/",
+      "tags": [
+        "sports",
+        "history",
+        "news"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "BBC Good Food",
+      "url": "https://www.bbcgoodfood.com/",
+      "tags": [
+        "food",
+        "health"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "King Arthur Baking",
+      "url": "https://www.kingarthurbaking.com/recipes",
+      "tags": [
+        "food",
+        "diy",
+        "science"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Food52",
+      "url": "https://food52.com/",
+      "tags": [
+        "food",
+        "design"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Cleveland Clinic Health Library",
+      "url": "https://health.clevelandclinic.org/",
+      "tags": [
+        "health",
+        "fitness",
+        "science"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Harvard Health",
+      "url": "https://www.health.harvard.edu/",
+      "tags": [
+        "health",
+        "science",
+        "psychology"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Science-Based Medicine",
+      "url": "https://sciencebasedmedicine.org/",
+      "tags": [
+        "health",
+        "science",
+        "psychology"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Skeptoid",
+      "url": "https://skeptoid.com/",
+      "tags": [
+        "paranormal",
+        "science",
+        "psychology"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "The Anomalist",
+      "url": "https://www.anomalist.com/",
+      "tags": [
+        "paranormal",
+        "weird-web",
+        "history"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Mysterious Universe",
+      "url": "https://mysteriousuniverse.org/",
+      "tags": [
+        "paranormal",
+        "weird-web"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "National Missing and Unidentified Persons System",
+      "url": "https://namus.nij.ojp.gov/",
+      "tags": [
+        "true-crime",
+        "osint",
+        "forensics"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "FBI Most Wanted",
+      "url": "https://www.fbi.gov/wanted",
+      "tags": [
+        "true-crime",
+        "osint",
+        "news"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "The Doe Network",
+      "url": "https://www.doenetwork.org/",
+      "tags": [
+        "true-crime",
+        "osint",
+        "history"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "BFI Features",
+      "url": "https://www.bfi.org.uk/features",
+      "tags": [
+        "movies",
+        "history",
+        "art"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Letterboxd Journal",
+      "url": "https://letterboxd.com/journal/",
+      "tags": [
+        "movies",
+        "art",
+        "books"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Criterion Current",
+      "url": "https://www.criterion.com/current",
+      "tags": [
+        "movies",
+        "art",
+        "history"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Pitchfork Features",
+      "url": "https://pitchfork.com/features/",
+      "tags": [
+        "music",
+        "art",
+        "history"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Bandcamp Daily",
+      "url": "https://daily.bandcamp.com/",
+      "tags": [
+        "music",
+        "art",
+        "weird-web"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Smithsonian Music",
+      "url": "https://folkways.si.edu/magazine",
+      "tags": [
+        "music",
+        "history",
+        "art"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Internet Encyclopedia of Philosophy",
+      "url": "https://iep.utm.edu/",
+      "tags": [
+        "philosophy",
+        "books",
+        "history"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Daily Nous",
+      "url": "https://dailynous.com/",
+      "tags": [
+        "philosophy",
+        "books",
+        "news"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Philosophy Now",
+      "url": "https://philosophynow.org/",
+      "tags": [
+        "philosophy",
+        "psychology",
+        "books"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "QRZ Forums",
+      "url": "https://forums.qrz.com/",
+      "tags": [
+        "ham-radio",
+        "radio",
+        "electronics"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Y Combinator Library",
+      "url": "https://www.ycombinator.com/library",
+      "tags": [
+        "startups",
+        "programming",
+        "finance"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "First Round Review",
+      "url": "https://review.firstround.com/",
+      "tags": [
+        "startups",
+        "design",
+        "psychology"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "a16z Articles",
+      "url": "https://a16z.com/articles/",
+      "tags": [
+        "startups",
+        "ai",
+        "finance"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "CISA Phishing Guidance",
+      "url": "https://www.cisa.gov/news-events/news/avoiding-social-engineering-and-phishing-attacks",
+      "tags": [
+        "security",
+        "social-engineering",
+        "privacy",
+        "blue-team"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "FTC Phishing Scams",
+      "url": "https://consumer.ftc.gov/articles/how-recognize-and-avoid-phishing-scams",
+      "tags": [
+        "security",
+        "social-engineering",
+        "privacy"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "SQLite Forum",
+      "url": "https://sqlite.org/forum/",
+      "tags": [
+        "sqlite",
+        "databases",
+        "programming",
+        "open-source"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Litestream",
+      "url": "https://litestream.io/",
+      "tags": [
+        "sqlite",
+        "databases",
+        "self-hosting",
+        "open-source"
+      ],
+      "enabled": true
     }
   ]
 }

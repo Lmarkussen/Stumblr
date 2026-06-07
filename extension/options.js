@@ -121,6 +121,8 @@ const DEFAULT_SETTINGS = {
   domainScores: {},
   lastStumble: null,
   recentStumbles: [],
+  recentDomains: [],
+  recentSources: [],
   sourceStates: {},
   feedCache: {},
   lastFeedRefreshAt: "",
@@ -184,6 +186,7 @@ function bindOptionsForm() {
   document.getElementById("exportButton").addEventListener("click", exportSettings);
   document.getElementById("importButton").addEventListener("click", importSettings);
   document.getElementById("refreshFeedsButton").addEventListener("click", refreshFeedsNow);
+  document.getElementById("diagnosticsButton").addEventListener("click", recalculateDiagnostics);
   chaos.addEventListener("input", () => updateChaosValue(chaos.value));
 }
 
@@ -323,6 +326,8 @@ function normalizeSettings(settings) {
     domainScores: normalizeDomainScores(settings.domainScores),
     lastStumble: normalizeLastStumble(settings.lastStumble),
     recentStumbles: normalizeUrlKeys(settings.recentStumbles).slice(0, 25),
+    recentDomains: normalizeDomains(settings.recentDomains).slice(0, 15),
+    recentSources: normalizeSourceNames(settings.recentSources).slice(0, 15),
     sourceStates: normalizeSourceStates(settings.sourceStates),
     feedCache: normalizeFeedCache(settings.feedCache),
     lastFeedRefreshAt: typeof settings.lastFeedRefreshAt === "string" ? settings.lastFeedRefreshAt : "",
@@ -438,6 +443,16 @@ function normalizeUrlKeys(values) {
     .filter(Boolean))];
 }
 
+function normalizeSourceNames(values) {
+  if (!Array.isArray(values)) {
+    return [];
+  }
+
+  return [...new Set(values
+    .map((value) => String(value || "").trim().toLowerCase())
+    .filter(Boolean))];
+}
+
 function normalizeUrl(value) {
   const url = String(value || "").trim();
   if (!url) {
@@ -539,7 +554,7 @@ function normalizeFeedCacheEntry(entry) {
     fetchedAt: typeof entry.fetchedAt === "string" ? entry.fetchedAt : "",
     error: typeof entry.error === "string" ? entry.error : "",
     items: Array.isArray(entry.items)
-      ? entry.items.map(normalizeFeedItem).filter(Boolean).slice(0, 25)
+      ? entry.items.map(normalizeFeedItem).filter(Boolean).slice(0, 75)
       : []
   };
 }
@@ -561,7 +576,8 @@ function normalizeFeedItem(item) {
       ? item.tags.filter((tag) => INTERESTS.includes(tag))
       : [],
     sourceType: "rss",
-    sourceName: typeof item.sourceName === "string" ? item.sourceName : ""
+    sourceName: typeof item.sourceName === "string" ? item.sourceName : "",
+    publishedAt: typeof item.publishedAt === "string" ? item.publishedAt : ""
   };
 }
 
@@ -596,13 +612,14 @@ function normalizeLastStumble(lastStumble) {
 
 function normalizePoolStats(poolStats) {
   if (!poolStats || typeof poolStats !== "object" || Array.isArray(poolStats)) {
-    return { totalCandidates: 0, matchingCandidates: 0, unvisitedMatchingCandidates: 0 };
+    return { totalCandidates: 0, matchingCandidates: 0, unvisitedMatchingCandidates: 0, diverseUnvisitedMatchingCandidates: 0 };
   }
 
   return {
     totalCandidates: clampNumber(poolStats.totalCandidates, 0, 100000, 0),
     matchingCandidates: clampNumber(poolStats.matchingCandidates, 0, 100000, 0),
-    unvisitedMatchingCandidates: clampNumber(poolStats.unvisitedMatchingCandidates, 0, 100000, 0)
+    unvisitedMatchingCandidates: clampNumber(poolStats.unvisitedMatchingCandidates, 0, 100000, 0),
+    diverseUnvisitedMatchingCandidates: clampNumber(poolStats.diverseUnvisitedMatchingCandidates, 0, 100000, 0)
   };
 }
 
@@ -633,10 +650,53 @@ function renderSavedState(settings) {
   document.getElementById("savedBlocked").textContent = String(settings.blockedDomains.length);
   document.getElementById("savedVisited").textContent = String(settings.visitedUrls.length);
   document.getElementById("savedRecentStumbles").textContent = String(settings.recentStumbles.length);
+  document.getElementById("savedRecentDomains").textContent = String(settings.recentDomains.length);
+  document.getElementById("savedRecentSources").textContent = String(settings.recentSources.length);
   const poolStats = settings.lastStumble?.poolStats || {};
   document.getElementById("savedTotalCandidates").textContent = String(poolStats.totalCandidates ?? "-");
   document.getElementById("savedMatchingCandidates").textContent = String(poolStats.matchingCandidates ?? "-");
   document.getElementById("savedUnvisitedCandidates").textContent = String(poolStats.unvisitedMatchingCandidates ?? "-");
+  renderDiagnostics(null);
+}
+
+async function recalculateDiagnostics() {
+  setStatus("Recalculating diagnostics...");
+
+  try {
+    const response = await chrome.runtime.sendMessage({ type: "GET_DIAGNOSTICS" });
+    if (!response?.ok) {
+      setStatus(response?.message || "Could not recalculate diagnostics.");
+      return;
+    }
+
+    renderDiagnostics(response.diagnostics);
+    setStatus("Diagnostics recalculated.");
+  } catch (error) {
+    setStatus("Could not recalculate diagnostics.");
+  }
+}
+
+function renderDiagnostics(diagnostics) {
+  document.getElementById("diagnosticTotalSources").textContent = valueOrDash(diagnostics?.totalSourceCount);
+  document.getElementById("diagnosticEnabledSources").textContent = valueOrDash(diagnostics?.enabledSourceCount);
+  document.getElementById("diagnosticStaticCandidates").textContent = valueOrDash(diagnostics?.totalStaticUrlCandidates);
+  document.getElementById("diagnosticRssCandidates").textContent = valueOrDash(diagnostics?.totalCachedRssCandidates);
+  document.getElementById("diagnosticDiverseFreshCandidates").textContent = valueOrDash(diagnostics?.diverseUnvisitedMatchingCandidates);
+  if (diagnostics) {
+    document.getElementById("savedTotalCandidates").textContent = valueOrDash(diagnostics.totalValidCandidates);
+    document.getElementById("savedMatchingCandidates").textContent = valueOrDash(diagnostics.matchingCandidates);
+    document.getElementById("savedUnvisitedCandidates").textContent = valueOrDash(diagnostics.unvisitedMatchingCandidates);
+  }
+  document.getElementById("diagnosticTopInterests").textContent = Array.isArray(diagnostics?.topInterestsByCandidateCount)
+    ? diagnostics.topInterestsByCandidateCount.map((item) => `${item.interest}: ${item.count}`).join(", ") || "-"
+    : "-";
+  document.getElementById("diagnosticZeroInterests").textContent = Array.isArray(diagnostics?.zeroCandidateInterests)
+    ? diagnostics.zeroCandidateInterests.join(", ") || "none"
+    : "-";
+}
+
+function valueOrDash(value) {
+  return Number.isFinite(Number(value)) ? String(value) : "-";
 }
 
 function renderSources(settings) {

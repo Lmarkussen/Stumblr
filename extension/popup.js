@@ -86,6 +86,8 @@ const DEFAULT_SETTINGS = {
   domainScores: {},
   lastStumble: null,
   recentStumbles: [],
+  recentDomains: [],
+  recentSources: [],
   sourceStates: {},
   feedCache: {},
   lastFeedRefreshAt: "",

@@ -16,6 +16,10 @@ if [[ -f scripts/validate-seeds.js ]]; then
   node scripts/validate-seeds.js
 fi
 
+if [[ -f scripts/source-coverage.js ]]; then
+  node scripts/source-coverage.js
+fi
+
 VERSION="$(node -e 'const fs = require("fs"); const manifest = JSON.parse(fs.readFileSync("extension/manifest.json", "utf8")); process.stdout.write(manifest.version);')"
 ZIP_PATH="$DIST_DIR/stumblr-${VERSION}-chrome.zip"
 
