@@ -10,6 +10,14 @@
   "background": {
     "service_worker": "background.js"
   },
+  "commands": {
+    "stumble": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "Stumble to a locally selected page"
+    }
+  },
   "options_page": "options.html",
   "permissions": [
     "storage",

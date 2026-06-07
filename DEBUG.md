@@ -56,6 +56,17 @@
 
 9. Use the options page to export settings JSON before testing resets or imports.
 
+## Keyboard shortcut does not trigger Stumblr
+
+If the keyboard shortcut does not run Stumblr:
+
+1. Open `chrome://extensions/shortcuts` or `brave://extensions/shortcuts`.
+2. Verify Stumblr has a shortcut assigned to its stumble command.
+3. Avoid browser or OS reserved shortcuts. Stumblr defaults to `Alt+Shift+S` because Brave can intercept `Ctrl+Shift+S`.
+4. Reload the unpacked extension from `chrome://extensions` or `brave://extensions` after manifest changes.
+5. Test from a normal `http://` or `https://` tab. Internal browser pages can block extension tab updates.
+6. Open the service worker console and press the shortcut again to check for command-handler errors.
+
 ## Interest filtering debugging
 
 1. Reload the unpacked extension from `chrome://extensions` after changing source tags or interest logic.
@@ -68,6 +79,27 @@
    ```
 
 5. Confirm selected interests are the only tags represented in the last stumbled candidate unless off-topic fallback is enabled.
+
+## Stumblr keeps showing the same pages
+
+Stumblr stores normalized visited URL keys and a bounded `recentStumbles` list in `chrome.storage.local`. It should prefer fresh matching URLs and repeat only when the matching pool is exhausted.
+
+1. Refresh feeds from Options so RSS/Atom candidates are current.
+2. Enable more interests if the selected interest has a small source pool.
+3. Check blocked domains. Blocking many source domains can exhaust matching candidates quickly.
+4. Confirm **Allow off-topic fallback when no matches exist** is set the way you expect. When disabled, Stumblr will not use unrelated pages just to avoid repeats.
+5. Inspect visited and recent history from the service worker console:
+
+   ```js
+   chrome.storage.local.get(["visitedUrls", "recentStumbles", "lastStumble"]).then(console.log)
+   ```
+
+6. Check `lastStumble.poolStats` for total candidates, matching candidates, and fresh matches.
+7. Clear local extension storage if repeated manual testing intentionally exhausted the pool:
+
+   ```js
+   chrome.storage.local.clear()
+   ```
 
 ## Thumbs up/down or block cannot find a page
 

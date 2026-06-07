@@ -7,6 +7,7 @@ The current MVP targets Chrome Manifest V3 and uses only plain JavaScript, HTML,
 ## Current MVP features
 
 - Toolbar popup with Stumble, Thumbs up, Thumbs down, Block this domain, and Options controls.
+- Keyboard stumbling with the default shortcut `Alt+Shift+S`.
 - Options page for interests, chaos level, source toggles, feed refresh, and blocked domains.
 - Local seed list with curated static URLs and RSS/Atom feeds tagged by topic.
 - Local scoring based on selected interests, recent visits, domain feedback, and chaos.
@@ -38,6 +39,8 @@ The current MVP targets Chrome Manifest V3 and uses only plain JavaScript, HTML,
 14. Click **Block this domain** and confirm the current tab hostname is added to `blockedDomains` without a leading `www.`.
 15. Add many seed domains to blocked domains, click **Stumble**, and confirm the popup reports that no unblocked seed sites are available instead of throwing an error.
 16. Test from a Chrome internal page such as `chrome://extensions` and confirm feedback actions fail gracefully with a visible popup message.
+17. Open a normal `https://` page and press `Alt+Shift+S`. Confirm the active tab navigates without opening the popup.
+18. Open `chrome://extensions/shortcuts` or `brave://extensions/shortcuts` and confirm Stumblr has a shortcut assigned.
 
 ## Feedback behavior
 
@@ -58,6 +61,17 @@ The popup keeps the main action at the top:
 Long titles and URLs wrap inside compact panels so the main action stays visible in a normal extension popup.
 
 The UI uses a Dracula-inspired terminal palette with dark backgrounds, purple/cyan accents, green success states, and red/orange error states.
+
+## Keyboard shortcut
+
+The default Stumblr command shortcut is `Alt+Shift+S`. It runs the same local stumble selection logic as the popup button, opens the selected URL in the active tab, updates local visited history, and stores last-stumble metadata.
+
+Browsers and operating systems may reserve or override some shortcuts. Brave, for example, can catch `Ctrl+Shift+S`, so Stumblr avoids that combination by default. To customize the shortcut, open:
+
+- `chrome://extensions/shortcuts`
+- `brave://extensions/shortcuts`
+
+Find Stumblr, assign a shortcut to the stumble command, then reload the unpacked extension from the extensions page after manifest changes.
 
 ## Interests
 
@@ -106,6 +120,8 @@ Additional available interests:
 - paranormal
 
 Selected interests are a strong filter. Stumblr first removes invalid, blocked, disabled, internal, and unsupported URLs, then keeps only candidates tagged with at least one selected interest. Chaos only randomizes within that filtered pool.
+
+Stumblr avoids repeats by storing normalized visited URL keys and a small local `recentStumbles` list. It removes fragments, lowercases hostnames, trims safe trailing slashes, and strips common tracking parameters such as `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content`, `fbclid`, and `gclid` before comparing URLs. Fresh matching URLs are preferred. Repeats happen only when matching sources are exhausted, and then Stumblr prefers older visited URLs over recent ones.
 
 The Options page includes **Allow off-topic fallback when no matches exist**. It is disabled by default. When disabled, Stumblr will show a clear message instead of opening unrelated pages. When enabled, unrelated fallback is only used after no matching candidates exist.
 
@@ -167,9 +183,9 @@ The popup attempts a TTL-respecting feed refresh before stumbling. The options p
 
 ## Stumble scoring
 
-Each source and cached feed item has tags. Stumblr filters disabled sources and blocked domains, avoids recently visited URLs when possible, scores each remaining candidate by matching tags to selected interests, adds the local domain score from thumbs up/down feedback, and then chooses a candidate.
+Each source and cached feed item has tags. Stumblr filters disabled sources and blocked domains, prefers fresh unvisited matching URLs, scores each remaining candidate by matching tags to selected interests, adds the local domain score from thumbs up/down feedback, and then chooses a candidate.
 
-Low chaos favors weighted matches. High chaos increases the chance of ignoring weights and picking randomly from the filtered pool.
+Low chaos favors weighted matches. High chaos increases the chance of ignoring weights and picking randomly from the filtered pool. Chaos does not bypass interest filtering or repeat protection; it only applies after the eligible pool has been chosen.
 
 ## Roadmap
 
@@ -177,7 +193,6 @@ Low chaos favors weighted matches. High chaos increases the chance of ignoring w
 - Custom source management for user-provided local source packs.
 - Per-interest enable/disable counts and better local explainability.
 - Better duplicate handling across related URLs.
-- Keyboard shortcuts.
 - Optional Firefox-compatible manifest packaging.
 - Optional backend later for shared public seed packs, still with privacy-preserving defaults.
 
@@ -199,6 +214,8 @@ There is no backend in this MVP. A future backend could host signed seed packs o
 - Select only `funny`: Stumblr should only open funny, meme, or weird-web humor content.
 - Disable all interests: Stumblr should restore/use the default interests.
 - Enable off-topic fallback: unrelated fallback is allowed only when no matches exist.
+- Click Stumble repeatedly with a narrow interest. Stumblr should prefer fresh matching URLs and only repeat when the matching pool is exhausted.
+- If repeats happen, expand interests or refresh feeds to add more fresh matching candidates.
 
 ## UI Theme Tests
 

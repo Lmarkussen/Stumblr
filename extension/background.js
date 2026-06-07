@@ -48,6 +48,7 @@ const DEFAULT_SETTINGS = {
   dislikedUrls: [],
   domainScores: {},
   lastStumble: null,
+  recentStumbles: [],
   sourceStates: {},
   feedCache: {},
   lastFeedRefreshAt: "",
@@ -55,11 +56,26 @@ const DEFAULT_SETTINGS = {
   allowOffTopicFallback: false
 };
 
-const MAX_HISTORY_ITEMS = 250;
-const RECENT_VISIT_LIMIT = 80;
+const MAX_HISTORY_ITEMS = 1000;
+const RECENT_STUMBLES_LIMIT = 25;
+const TRACKING_PARAMS = new Set([
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_term",
+  "utm_content",
+  "fbclid",
+  "gclid"
+]);
 
 chrome.runtime.onInstalled.addListener(() => {
   ensureSettings();
+});
+
+chrome.commands.onCommand.addListener((command) => {
+  if (command === "stumble") {
+    stumble();
+  }
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -113,11 +129,12 @@ function normalizeSettings(settings) {
     interests: interests.length ? unique(interests) : [...DEFAULT_SETTINGS.interests],
     chaos: clampNumber(settings.chaos, 0, 100, DEFAULT_SETTINGS.chaos),
     blockedDomains: normalizeDomains(settings.blockedDomains),
-    visitedUrls: normalizeUrls(settings.visitedUrls),
+    visitedUrls: normalizeVisitedHistory(settings.visitedUrls),
     likedUrls: normalizeUrls(settings.likedUrls),
     dislikedUrls: normalizeUrls(settings.dislikedUrls),
     domainScores: normalizeDomainScores(settings.domainScores),
     lastStumble: normalizeLastStumble(settings.lastStumble),
+    recentStumbles: normalizeUrlKeys(settings.recentStumbles).slice(0, RECENT_STUMBLES_LIMIT),
     sourceStates: normalizeSourceStates(settings.sourceStates),
     feedCache: normalizeFeedCache(settings.feedCache),
     lastFeedRefreshAt: typeof settings.lastFeedRefreshAt === "string" ? settings.lastFeedRefreshAt : "",
@@ -148,7 +165,7 @@ async function stumble() {
     return { ok: false, message: "Could not select a site." };
   }
 
-  const lastStumble = buildLastStumble(selected, settings);
+  const lastStumble = buildLastStumble(selected, settings, result);
 
   try {
     await chrome.tabs.update(activeTab.id, { url: selected.url });
@@ -183,19 +200,25 @@ async function loadSeedSites() {
 
 function buildCandidatePool(sites, settings) {
   const blockedDomains = new Set(settings.blockedDomains);
-  const recentVisited = new Set(settings.visitedUrls.slice(0, RECENT_VISIT_LIMIT));
+  const visitedByKey = new Map(settings.visitedUrls.map((entry) => [entry.key, entry]));
+  const recentStumbles = new Set(settings.recentStumbles);
   const sources = sites.map(normalizeSource).filter(Boolean);
   const staticSites = sources
     .filter((source) => source.type === "url" && isSourceEnabled(source, settings.sourceStates));
   const feedSites = buildFeedCandidates(sources, settings)
     .filter((site) => isSourceEnabled({ type: "rss", url: site.sourceUrl, enabled: true }, settings.sourceStates));
 
-  const validSites = [...staticSites, ...feedSites]
+  const validSites = uniqueCandidatesByKey([...staticSites, ...feedSites]
     .filter((site) => site?.url && Array.isArray(site.tags))
+    .map((site) => ({
+      ...site,
+      urlKey: normalizeUrlForComparison(site.url)
+    }))
+    .filter((site) => site.urlKey)
     .filter((site) => {
       const domain = domainFromUrl(site.url);
       return domain && !isDomainBlocked(domain, blockedDomains);
-    });
+    }));
 
   if (!validSites.length) {
     return {
@@ -216,27 +239,53 @@ function buildCandidatePool(sites, settings) {
   }
 
   const interestPool = matchingSites.length ? matchingSites : validSites;
-  const unvisited = interestPool.filter((site) => !recentVisited.has(site.url));
-  const pool = unvisited.length ? unvisited : interestPool;
+  const freshCandidates = interestPool.filter((site) => (
+    !visitedByKey.has(site.urlKey) && !recentStumbles.has(site.urlKey)
+  ));
+  const olderVisitedCandidates = interestPool
+    .filter((site) => visitedByKey.has(site.urlKey) && !recentStumbles.has(site.urlKey))
+    .sort((left, right) => visitedTime(visitedByKey.get(left.urlKey)) - visitedTime(visitedByKey.get(right.urlKey)));
+  const recentCandidates = interestPool
+    .filter((site) => recentStumbles.has(site.urlKey))
+    .sort((left, right) => visitedTime(visitedByKey.get(left.urlKey)) - visitedTime(visitedByKey.get(right.urlKey)));
+  const oldestVisitedCandidates = olderVisitedCandidates.slice(
+    0,
+    Math.max(1, Math.ceil(olderVisitedCandidates.length / 3))
+  );
+  const pool = freshCandidates.length
+    ? freshCandidates
+    : oldestVisitedCandidates.length
+      ? oldestVisitedCandidates
+      : recentCandidates;
+  const repeatReason = freshCandidates.length
+    ? "new"
+    : "matching pool exhausted";
 
   return {
     candidates: pool.map((site) => ({
       ...site,
-      weight: scoreSite(site, settings)
+      isRepeat: repeatReason !== "new",
+      repeatReason,
+      weight: scoreSite(site, settings, visitedByKey)
     })),
-    message: ""
+    message: "",
+    totalCandidateCount: validSites.length,
+    matchingCandidateCount: interestPool.length,
+    unvisitedMatchingCandidateCount: freshCandidates.length,
+    usingRepeats: repeatReason !== "new"
   };
 }
 
-function scoreSite(site, settings) {
+function scoreSite(site, settings, visitedByKey = new Map()) {
   const tags = new Set(site.tags);
   const matches = settings.interests.filter((interest) => tags.has(interest)).length;
   const domain = domainFromUrl(site.url);
   const domainScore = settings.domainScores[domain] || 0;
   const interestScore = matches * 20;
   const tagBreadth = Math.min(site.tags.length, 5);
+  const visitPenalty = visitedByKey.has(site.urlKey) ? 15 : 0;
 
-  return Math.max(1, 3 + interestScore + tagBreadth + domainScore);
+  return Math.max(1, 3 + interestScore + tagBreadth + domainScore - visitPenalty);
 }
 
 function candidateMatchesSelectedInterests(candidate, selectedInterests) {
@@ -270,28 +319,39 @@ function buildFeedCandidates(sources, settings) {
     })));
 }
 
-function buildLastStumble(site, settings) {
+function buildLastStumble(site, settings, result = {}) {
   const matchingTags = site.tags.filter((tag) => settings.interests.includes(tag));
   const domain = domainFromUrl(site.url);
   const domainScore = settings.domainScores[domain] || 0;
   const score = scoreSite(site, settings);
+  const repeatStatus = site.isRepeat ? "repeat" : "new";
 
   return {
     title: site.title || site.name || "",
     url: site.url,
+    urlKey: site.urlKey || normalizeUrlForComparison(site.url),
     sourceName: site.sourceName || site.name || site.title || "",
     sourceType: site.sourceType || site.type || "url",
+    sourceUrl: site.sourceUrl || "",
     tags: site.tags,
-    reason: explainSelection(matchingTags, domainScore, settings.chaos, site.sourceType),
+    reason: explainSelection(matchingTags, domainScore, settings.chaos, site.sourceType, repeatStatus),
     score,
+    repeatStatus,
+    repeatReason: site.repeatReason || "",
+    poolStats: {
+      totalCandidates: result.totalCandidateCount || 0,
+      matchingCandidates: result.matchingCandidateCount || 0,
+      unvisitedMatchingCandidates: result.unvisitedMatchingCandidateCount || 0
+    },
     selectedAt: new Date().toISOString()
   };
 }
 
-function explainSelection(matchingTags, domainScore, chaos, sourceType) {
+function explainSelection(matchingTags, domainScore, chaos, sourceType, repeatStatus) {
   const parts = [];
 
   parts.push(sourceType === "rss" ? "from cached RSS/Atom feed" : "from static source list");
+  parts.push(repeatStatus === "repeat" ? "repeated because matching pool was exhausted" : "new URL");
 
   if (matchingTags.length) {
     parts.push(`matched ${matchingTags.join(", ")}`);
@@ -402,8 +462,28 @@ async function getFeedbackTarget() {
 }
 
 async function recordVisitedUrl(url, settings, lastStumble) {
-  const visitedUrls = pushUnique(url, settings.visitedUrls).slice(0, MAX_HISTORY_ITEMS);
-  await chrome.storage.local.set({ visitedUrls, lastStumble });
+  const key = normalizeUrlForComparison(url);
+  if (!key) {
+    await chrome.storage.local.set({ lastStumble });
+    return;
+  }
+
+  const entry = {
+    key,
+    url,
+    visitedAt: new Date().toISOString(),
+    title: lastStumble?.title || "",
+    sourceName: lastStumble?.sourceName || "",
+    sourceType: lastStumble?.sourceType || "",
+    sourceUrl: lastStumble?.sourceUrl || "",
+    tags: arrayOrDefault(lastStumble?.tags, [])
+  };
+  const visitedUrls = [entry, ...settings.visitedUrls.filter((item) => item.key !== key)]
+    .slice(0, MAX_HISTORY_ITEMS);
+  const recentStumbles = [key, ...settings.recentStumbles.filter((item) => item !== key)]
+    .slice(0, RECENT_STUMBLES_LIMIT);
+
+  await chrome.storage.local.set({ visitedUrls, recentStumbles, lastStumble });
 }
 
 async function getActiveTab() {
@@ -535,6 +615,55 @@ function normalizeUrls(urls) {
     .slice(0, MAX_HISTORY_ITEMS);
 }
 
+function normalizeVisitedHistory(value) {
+  return arrayOrDefault(value, [])
+    .map(normalizeVisitedEntry)
+    .filter(Boolean)
+    .sort((left, right) => visitedTime(right) - visitedTime(left))
+    .reduce((entries, entry) => {
+      if (!entries.some((existing) => existing.key === entry.key)) {
+        entries.push(entry);
+      }
+      return entries;
+    }, [])
+    .slice(0, MAX_HISTORY_ITEMS);
+}
+
+function normalizeVisitedEntry(entry) {
+  if (typeof entry === "string") {
+    const url = normalizeUrl(entry);
+    const key = normalizeUrlForComparison(url);
+    return key ? { key, url, visitedAt: "", title: "", sourceName: "", sourceType: "", tags: [] } : null;
+  }
+
+  if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+    return null;
+  }
+
+  const url = normalizeUrl(entry.url);
+  const key = normalizeUrlForComparison(entry.key || url);
+  if (!url || !key) {
+    return null;
+  }
+
+  return {
+    key,
+    url,
+    visitedAt: typeof entry.visitedAt === "string" ? entry.visitedAt : "",
+    title: typeof entry.title === "string" ? entry.title : "",
+    sourceName: typeof entry.sourceName === "string" ? entry.sourceName : "",
+    sourceType: typeof entry.sourceType === "string" ? entry.sourceType : "",
+    sourceUrl: typeof entry.sourceUrl === "string" ? entry.sourceUrl : "",
+    tags: arrayOrDefault(entry.tags, []).filter((tag) => INTERESTS.includes(tag))
+  };
+}
+
+function normalizeUrlKeys(values) {
+  return unique(arrayOrDefault(values, [])
+    .map(normalizeUrlForComparison)
+    .filter(Boolean));
+}
+
 function normalizeUrl(value) {
   const url = String(value || "").trim();
   if (!url) {
@@ -546,6 +675,38 @@ function normalizeUrl(value) {
     if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
       return "";
     }
+    return parsed.href;
+  } catch (error) {
+    return "";
+  }
+}
+
+function normalizeUrlForComparison(value) {
+  const url = String(value || "").trim();
+  if (!url) {
+    return "";
+  }
+
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return "";
+    }
+
+    parsed.hash = "";
+    parsed.hostname = parsed.hostname.toLowerCase();
+
+    for (const param of TRACKING_PARAMS) {
+      parsed.searchParams.delete(param);
+    }
+
+    parsed.searchParams.sort();
+
+    const path = parsed.pathname;
+    if (path.length > 1 && path.endsWith("/")) {
+      parsed.pathname = path.slice(0, -1);
+    }
+
     return parsed.href;
   } catch (error) {
     return "";
@@ -643,13 +804,46 @@ function normalizeLastStumble(lastStumble) {
   return {
     title: typeof lastStumble.title === "string" ? lastStumble.title : "",
     url,
+    urlKey: normalizeUrlForComparison(lastStumble.url),
     sourceName: typeof lastStumble.sourceName === "string" ? lastStumble.sourceName : "",
     sourceType: typeof lastStumble.sourceType === "string" ? lastStumble.sourceType : "",
+    sourceUrl: typeof lastStumble.sourceUrl === "string" ? lastStumble.sourceUrl : "",
     tags: arrayOrDefault(lastStumble.tags, []).filter((tag) => INTERESTS.includes(tag)),
     reason: typeof lastStumble.reason === "string" ? lastStumble.reason : "",
     score: clampNumber(lastStumble.score, 0, 1000, 0),
+    repeatStatus: lastStumble.repeatStatus === "repeat" ? "repeat" : "new",
+    repeatReason: typeof lastStumble.repeatReason === "string" ? lastStumble.repeatReason : "",
+    poolStats: normalizePoolStats(lastStumble.poolStats),
     selectedAt: typeof lastStumble.selectedAt === "string" ? lastStumble.selectedAt : ""
   };
+}
+
+function normalizePoolStats(poolStats) {
+  if (!poolStats || typeof poolStats !== "object" || Array.isArray(poolStats)) {
+    return { totalCandidates: 0, matchingCandidates: 0, unvisitedMatchingCandidates: 0 };
+  }
+
+  return {
+    totalCandidates: clampNumber(poolStats.totalCandidates, 0, 100000, 0),
+    matchingCandidates: clampNumber(poolStats.matchingCandidates, 0, 100000, 0),
+    unvisitedMatchingCandidates: clampNumber(poolStats.unvisitedMatchingCandidates, 0, 100000, 0)
+  };
+}
+
+function uniqueCandidatesByKey(candidates) {
+  const seen = new Set();
+  return candidates.filter((candidate) => {
+    if (!candidate.urlKey || seen.has(candidate.urlKey)) {
+      return false;
+    }
+    seen.add(candidate.urlKey);
+    return true;
+  });
+}
+
+function visitedTime(entry) {
+  const time = Date.parse(entry?.visitedAt || "");
+  return Number.isFinite(time) ? time : 0;
 }
 
 function arrayOrDefault(value, fallback) {

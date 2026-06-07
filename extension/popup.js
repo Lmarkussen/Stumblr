@@ -48,6 +48,7 @@ const DEFAULT_SETTINGS = {
   dislikedUrls: [],
   domainScores: {},
   lastStumble: null,
+  recentStumbles: [],
   sourceStates: {},
   feedCache: {},
   lastFeedRefreshAt: "",
@@ -162,7 +163,13 @@ function renderLastStumble(lastStumble) {
     tags.appendChild(tag);
   }
 
-  document.getElementById("lastStumbleReason").textContent = lastStumble.reason || "Selected from the local seed list.";
+  const repeatMessage = lastStumble.repeatStatus === "repeat"
+    ? "No fresh matches left for these interests. Repeating older results."
+    : "";
+  document.getElementById("lastStumbleReason").textContent = [
+    repeatMessage,
+    lastStumble.reason || "Selected from the local seed list."
+  ].filter(Boolean).join(" ");
 }
 
 async function sendAction(type, payload = {}) {

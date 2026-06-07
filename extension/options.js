@@ -71,6 +71,7 @@ const DEFAULT_SETTINGS = {
   dislikedUrls: [],
   domainScores: {},
   lastStumble: null,
+  recentStumbles: [],
   sourceStates: {},
   feedCache: {},
   lastFeedRefreshAt: "",
@@ -267,11 +268,12 @@ function normalizeSettings(settings) {
     interests: interests.length ? [...new Set(interests)] : [...DEFAULT_SETTINGS.interests],
     chaos: clampNumber(settings.chaos, 0, 100, DEFAULT_SETTINGS.chaos),
     blockedDomains: normalizeDomains(settings.blockedDomains),
-    visitedUrls: normalizeUrls(settings.visitedUrls),
+    visitedUrls: normalizeVisitedHistory(settings.visitedUrls),
     likedUrls: normalizeUrls(settings.likedUrls),
     dislikedUrls: normalizeUrls(settings.dislikedUrls),
     domainScores: normalizeDomainScores(settings.domainScores),
     lastStumble: normalizeLastStumble(settings.lastStumble),
+    recentStumbles: normalizeUrlKeys(settings.recentStumbles).slice(0, 25),
     sourceStates: normalizeSourceStates(settings.sourceStates),
     feedCache: normalizeFeedCache(settings.feedCache),
     lastFeedRefreshAt: typeof settings.lastFeedRefreshAt === "string" ? settings.lastFeedRefreshAt : "",
@@ -328,6 +330,65 @@ function normalizeUrls(urls) {
     }))].slice(0, 250);
 }
 
+function normalizeVisitedHistory(value) {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  const entries = [];
+  for (const item of value) {
+    const entry = normalizeVisitedEntry(item);
+    if (entry && !entries.some((existing) => existing.key === entry.key)) {
+      entries.push(entry);
+    }
+  }
+
+  return entries
+    .sort((left, right) => visitedTime(right) - visitedTime(left))
+    .slice(0, 1000);
+}
+
+function normalizeVisitedEntry(entry) {
+  if (typeof entry === "string") {
+    const url = normalizeUrl(entry);
+    const key = normalizeUrlForComparison(url);
+    return key ? { key, url, visitedAt: "", title: "", sourceName: "", sourceType: "", tags: [] } : null;
+  }
+
+  if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+    return null;
+  }
+
+  const url = normalizeUrl(entry.url);
+  const key = normalizeUrlForComparison(entry.key || url);
+  if (!url || !key) {
+    return null;
+  }
+
+  return {
+    key,
+    url,
+    visitedAt: typeof entry.visitedAt === "string" ? entry.visitedAt : "",
+    title: typeof entry.title === "string" ? entry.title : "",
+    sourceName: typeof entry.sourceName === "string" ? entry.sourceName : "",
+    sourceType: typeof entry.sourceType === "string" ? entry.sourceType : "",
+    sourceUrl: typeof entry.sourceUrl === "string" ? entry.sourceUrl : "",
+    tags: Array.isArray(entry.tags)
+      ? entry.tags.filter((tag) => INTERESTS.includes(tag))
+      : []
+  };
+}
+
+function normalizeUrlKeys(values) {
+  if (!Array.isArray(values)) {
+    return [];
+  }
+
+  return [...new Set(values
+    .map(normalizeUrlForComparison)
+    .filter(Boolean))];
+}
+
 function normalizeUrl(value) {
   const url = String(value || "").trim();
   if (!url) {
@@ -339,6 +400,37 @@ function normalizeUrl(value) {
     if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
       return "";
     }
+    return parsed.href;
+  } catch (error) {
+    return "";
+  }
+}
+
+function normalizeUrlForComparison(value) {
+  const url = String(value || "").trim();
+  if (!url) {
+    return "";
+  }
+
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return "";
+    }
+
+    parsed.hash = "";
+    parsed.hostname = parsed.hostname.toLowerCase();
+
+    for (const param of ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "fbclid", "gclid"]) {
+      parsed.searchParams.delete(param);
+    }
+
+    parsed.searchParams.sort();
+
+    if (parsed.pathname.length > 1 && parsed.pathname.endsWith("/")) {
+      parsed.pathname = parsed.pathname.slice(0, -1);
+    }
+
     return parsed.href;
   } catch (error) {
     return "";
@@ -437,12 +529,37 @@ function normalizeLastStumble(lastStumble) {
   return {
     title: typeof lastStumble.title === "string" ? lastStumble.title : "",
     url,
+    urlKey: normalizeUrlForComparison(lastStumble.url),
+    sourceName: typeof lastStumble.sourceName === "string" ? lastStumble.sourceName : "",
+    sourceType: typeof lastStumble.sourceType === "string" ? lastStumble.sourceType : "",
+    sourceUrl: typeof lastStumble.sourceUrl === "string" ? lastStumble.sourceUrl : "",
     tags: Array.isArray(lastStumble.tags)
       ? lastStumble.tags.filter((tag) => INTERESTS.includes(tag))
       : [],
     reason: typeof lastStumble.reason === "string" ? lastStumble.reason : "",
+    score: clampNumber(lastStumble.score, 0, 1000, 0),
+    repeatStatus: lastStumble.repeatStatus === "repeat" ? "repeat" : "new",
+    repeatReason: typeof lastStumble.repeatReason === "string" ? lastStumble.repeatReason : "",
+    poolStats: normalizePoolStats(lastStumble.poolStats),
     selectedAt: typeof lastStumble.selectedAt === "string" ? lastStumble.selectedAt : ""
   };
+}
+
+function normalizePoolStats(poolStats) {
+  if (!poolStats || typeof poolStats !== "object" || Array.isArray(poolStats)) {
+    return { totalCandidates: 0, matchingCandidates: 0, unvisitedMatchingCandidates: 0 };
+  }
+
+  return {
+    totalCandidates: clampNumber(poolStats.totalCandidates, 0, 100000, 0),
+    matchingCandidates: clampNumber(poolStats.matchingCandidates, 0, 100000, 0),
+    unvisitedMatchingCandidates: clampNumber(poolStats.unvisitedMatchingCandidates, 0, 100000, 0)
+  };
+}
+
+function visitedTime(entry) {
+  const time = Date.parse(entry?.visitedAt || "");
+  return Number.isFinite(time) ? time : 0;
 }
 
 function clampNumber(value, min, max, fallback) {
@@ -466,6 +583,11 @@ function renderSavedState(settings) {
   document.getElementById("savedChaos").textContent = String(settings.chaos);
   document.getElementById("savedBlocked").textContent = String(settings.blockedDomains.length);
   document.getElementById("savedVisited").textContent = String(settings.visitedUrls.length);
+  document.getElementById("savedRecentStumbles").textContent = String(settings.recentStumbles.length);
+  const poolStats = settings.lastStumble?.poolStats || {};
+  document.getElementById("savedTotalCandidates").textContent = String(poolStats.totalCandidates ?? "-");
+  document.getElementById("savedMatchingCandidates").textContent = String(poolStats.matchingCandidates ?? "-");
+  document.getElementById("savedUnvisitedCandidates").textContent = String(poolStats.unvisitedMatchingCandidates ?? "-");
 }
 
 function renderSources(settings) {
