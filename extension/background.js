@@ -10,7 +10,6 @@ const INTERESTS = [
   "open-source",
   "funny",
   "memes",
-  "nsfw",
   "art",
   "music",
   "movies",
@@ -193,7 +192,6 @@ function buildCandidatePool(sites, settings) {
 
   const validSites = [...staticSites, ...feedSites]
     .filter((site) => site?.url && Array.isArray(site.tags))
-    .filter((site) => !sourceIsNsfw(site) || isNsfwAllowed(settings))
     .filter((site) => {
       const domain = domainFromUrl(site.url);
       return domain && !isDomainBlocked(domain, blockedDomains);
@@ -203,13 +201,6 @@ function buildCandidatePool(sites, settings) {
     return {
       candidates: [],
       message: "No unblocked seed sites are available."
-    };
-  }
-
-  if (isNsfwOnly(settings.interests) && !validSites.some(sourceIsNsfw)) {
-    return {
-      candidates: [],
-      message: "No NSFW sources are configured. Add your own NSFW sources in Options."
     };
   }
 
@@ -248,21 +239,9 @@ function scoreSite(site, settings) {
   return Math.max(1, 3 + interestScore + tagBreadth + domainScore);
 }
 
-function isNsfwAllowed(settings) {
-  return settings.interests.includes("nsfw");
-}
-
-function sourceIsNsfw(sourceOrCandidate) {
-  return Array.isArray(sourceOrCandidate.tags) && sourceOrCandidate.tags.includes("nsfw");
-}
-
 function candidateMatchesSelectedInterests(candidate, selectedInterests) {
   const tags = new Set(candidate.tags || []);
   return selectedInterests.some((interest) => tags.has(interest));
-}
-
-function isNsfwOnly(interests) {
-  return interests.length === 1 && interests[0] === "nsfw";
 }
 
 function noMatchesMessage(sources, settings) {

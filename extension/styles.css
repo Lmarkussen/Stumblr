@@ -1,39 +1,24 @@
 :root {
-  color-scheme: light dark;
-  --bg: #f6f7f2;
-  --panel: #ffffff;
-  --text: #1d2520;
-  --muted: #66736b;
-  --border: #d9ded6;
-  --accent: #226b5f;
-  --accent-strong: #164f46;
-  --accent-text: #ffffff;
-  --button-bg: #eef2ed;
-  --success-bg: #e8f4ef;
-  --success-text: #155844;
-  --error-bg: #f8e9e6;
-  --error-text: #8e3b2f;
-  --danger: #8e3b2f;
+  color-scheme: dark;
+  --bg: #282a36;
+  --panel: #44475a;
+  --panel-strong: #343746;
+  --text: #f8f8f2;
+  --muted: #6272a4;
+  --border: #6272a4;
+  --accent: #bd93f9;
+  --accent-strong: #8be9fd;
+  --accent-text: #282a36;
+  --button-bg: #343746;
+  --success-bg: #1f3d2b;
+  --success-text: #50fa7b;
+  --error-bg: #4a2b34;
+  --error-text: #ff5555;
+  --warning-text: #ffb86c;
+  --link: #8be9fd;
+  --chip-bg: #282a36;
+  --danger: #ff5555;
   font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #121512;
-    --panel: #1c211d;
-    --text: #edf1eb;
-    --muted: #a8b2aa;
-    --border: #343b35;
-    --accent: #4eb8a3;
-    --accent-strong: #72d0bd;
-    --accent-text: #10201c;
-    --button-bg: #293029;
-    --success-bg: #17352d;
-    --success-text: #9de3cf;
-    --error-bg: #3a201c;
-    --error-text: #f0a092;
-    --danger: #e38474;
-  }
 }
 
 * {
@@ -96,7 +81,8 @@ button {
 }
 
 button:hover {
-  border-color: var(--accent);
+  border-color: var(--accent-strong);
+  color: var(--accent-strong);
 }
 
 button:active {
@@ -106,6 +92,14 @@ button:active {
 button:disabled {
   cursor: not-allowed;
   opacity: 0.62;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
 }
 
 .primary {
@@ -118,6 +112,7 @@ button:disabled {
 .primary:hover {
   border-color: var(--accent-strong);
   background: var(--accent-strong);
+  color: var(--accent-text);
 }
 
 .panel {
@@ -177,13 +172,13 @@ button:disabled {
 }
 
 .status-message[data-tone="success"] {
-  border-color: transparent;
+  border-color: var(--success-text);
   background: var(--success-bg);
   color: var(--success-text);
 }
 
 .status-message[data-tone="error"] {
-  border-color: transparent;
+  border-color: var(--error-text);
   background: var(--error-bg);
   color: var(--error-text);
 }
@@ -215,7 +210,7 @@ button:disabled {
 }
 
 .target-text[data-tone="fallback"] {
-  color: var(--accent);
+  color: var(--accent-strong);
 }
 
 .target-text[data-tone="error"] {
@@ -236,7 +231,7 @@ button:disabled {
 .url-line {
   display: block;
   overflow-wrap: anywhere;
-  color: var(--accent);
+  color: var(--link);
   font-size: 12px;
   line-height: 1.35;
   text-decoration: none;
@@ -272,7 +267,7 @@ button:disabled {
   border: 1px solid var(--border);
   border-radius: 999px;
   padding: 5px 9px;
-  background: var(--button-bg);
+  background: var(--chip-bg);
   color: var(--text);
   font-size: 12px;
   font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
@@ -314,6 +309,7 @@ button:disabled {
   width: 100%;
   margin-top: 2px;
   background: transparent;
+  color: var(--link);
 }
 
 .options-layout {
@@ -346,17 +342,13 @@ button:disabled {
   border-radius: 8px;
   margin: 0;
   padding: 12px;
-  background: var(--bg);
+  background: var(--panel-strong);
 }
 
 .interest-group legend {
   padding: 0 6px;
   color: var(--muted);
   font-weight: 700;
-}
-
-.nsfw-note {
-  margin-bottom: 12px;
 }
 
 .checkbox-row {
@@ -374,6 +366,7 @@ button:disabled {
 
 input[type="range"] {
   width: 100%;
+  accent-color: var(--accent);
 }
 
 textarea {
@@ -412,7 +405,7 @@ textarea {
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 10px;
-  background: var(--bg);
+  background: var(--panel-strong);
 }
 
 .state-grid dt {

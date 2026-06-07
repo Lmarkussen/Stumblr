@@ -2,10 +2,12 @@
 
 ## Unreleased
 
+- Removed the built-in NSFW interest until custom source management exists.
+- Applied a Dracula-style terminal theme to popup and options UI.
 - Fixed interest filtering so selected interests are a real candidate filter, with off-topic fallback disabled by default.
 - Improved popup layout so the Stumble and feedback actions are immediately visible.
-- Expanded the local interest list and kept NSFW opt-in with no explicit default sources.
-- Added seed validation for duplicate URLs, tag validity, RSS permissions, and NSFW defaults.
+- Expanded the local interest list.
+- Added seed validation for duplicate URLs, tag validity, RSS permissions, and explicit default source domains.
 - Prepared the 0.1.0 checkpoint for the Chrome MV3 MVP.
 
 ## 0.1.0

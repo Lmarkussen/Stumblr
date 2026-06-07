@@ -10,7 +10,6 @@ const INTERESTS = [
   "open-source",
   "funny",
   "memes",
-  "nsfw",
   "art",
   "music",
   "movies",
@@ -60,10 +59,6 @@ const INTEREST_GROUPS = [
   {
     name: "Current events",
     interests: ["news", "politics", "finance"]
-  },
-  {
-    name: "Adult / opt-in",
-    interests: ["nsfw"]
   }
 ];
 

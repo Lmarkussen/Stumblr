@@ -1,3 +1,44 @@
+const INTERESTS = [
+  "security",
+  "programming",
+  "linux",
+  "weird-web",
+  "history",
+  "science",
+  "retro",
+  "osint",
+  "open-source",
+  "funny",
+  "memes",
+  "art",
+  "music",
+  "movies",
+  "gaming",
+  "books",
+  "philosophy",
+  "psychology",
+  "health",
+  "fitness",
+  "food",
+  "travel",
+  "photography",
+  "design",
+  "diy",
+  "electronics",
+  "privacy",
+  "crypto",
+  "finance",
+  "startups",
+  "ai",
+  "space",
+  "nature",
+  "politics",
+  "news",
+  "sports",
+  "true-crime",
+  "paranormal"
+];
+
 const DEFAULT_SETTINGS = {
   interests: ["programming", "linux", "security", "open-source"],
   chaos: 35,
@@ -34,8 +75,11 @@ function bindPopupActions() {
 async function renderPopupState() {
   try {
     const settings = await chrome.storage.local.get(DEFAULT_SETTINGS);
-    const interests = Array.isArray(settings.interests) && settings.interests.length
-      ? settings.interests
+    const storedInterests = Array.isArray(settings.interests)
+      ? settings.interests.filter((interest) => INTERESTS.includes(interest))
+      : [];
+    const interests = storedInterests.length
+      ? storedInterests
       : DEFAULT_SETTINGS.interests;
     renderInterests(interests);
     renderLastStumble(settings.lastStumble);

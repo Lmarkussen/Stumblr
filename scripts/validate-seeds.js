@@ -12,7 +12,6 @@ const INTERESTS = new Set([
   "open-source",
   "funny",
   "memes",
-  "nsfw",
   "art",
   "music",
   "movies",
@@ -107,10 +106,6 @@ for (const [index, site] of sites.entries()) {
     if (!manifest.host_permissions?.includes(hostPermission)) {
       errors.push(`${site.name}: RSS host permission missing ${hostPermission}.`);
     }
-  }
-
-  if (site.tags?.includes("nsfw") && site.enabled) {
-    errors.push(`${site.name}: NSFW-tagged sources must not be enabled by default.`);
   }
 
   if (EXPLICIT_DOMAIN_PATTERNS.some((pattern) => pattern.test(parsedUrl.hostname))) {

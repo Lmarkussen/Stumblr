@@ -67,7 +67,7 @@
    chrome.storage.local.get(["interests", "lastStumble", "allowOffTopicFallback"]).then(console.log)
    ```
 
-5. If only `nsfw` is selected and no NSFW sources are configured, Stumblr should show a clear no-NSFW-sources message instead of opening unrelated pages.
+5. Confirm selected interests are the only tags represented in the last stumbled candidate unless off-topic fallback is enabled.
 
 ## Thumbs up/down or block cannot find a page
 
