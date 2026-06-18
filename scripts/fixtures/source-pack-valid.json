@@ -1,0 +1,19 @@
+{
+  "format": "stumblr-source-pack",
+  "version": 1,
+  "exportedAt": "2026-06-18T00:00:00.000Z",
+  "sources": [
+    {
+      "id": "fixture-linux-source",
+      "type": "url",
+      "name": "Example Linux Source",
+      "url": "https://example.com/linux",
+      "tags": [
+        "linux"
+      ],
+      "enabled": true,
+      "createdAt": 1781740800000,
+      "updatedAt": 1781740800000
+    }
+  ]
+}

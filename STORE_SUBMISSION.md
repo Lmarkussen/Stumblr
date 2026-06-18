@@ -35,6 +35,8 @@
 - Stumblr does not use analytics.
 - Stumblr does not sell or transmit personal data to a Stumblr backend.
 - Stumblr fetches configured RSS/Atom feeds directly from the user's browser to provide discovery results.
+- Custom source lists remain in local browser storage and are not uploaded to Stumblr.
+- Custom RSS/Atom feeds are fetched directly from user-configured hosts after the browser grants host access.
 - Stumblr navigates the active tab to third-party webpages selected from local source metadata or cached feed items.
 
 ## Permissions Explanation
@@ -42,6 +44,7 @@
 - `storage`: Saves local preferences, source toggles, feed cache, visited URLs, liked/disliked URLs, blocked domains, domain scores, and last-stumble metadata.
 - `tabs`: Reads and updates the active tab for stumbling, thumbs up/down, and block-domain actions.
 - Host permissions: Allows Stumblr to fetch the configured RSS/Atom feeds directly from the user's browser. Static URL sources do not require host permissions until the user navigates to them.
+- Optional host permissions: Requested only for the specific hosts of custom RSS/Atom feeds added or enabled by the user.
 
 ## Manual Testing Before Submission
 

@@ -123,6 +123,7 @@ const DEFAULT_SETTINGS = {
   recentStumbles: [],
   recentDomains: [],
   recentSources: [],
+  userSources: [],
   sourceStates: {},
   feedCache: {},
   lastFeedRefreshAt: "",
@@ -135,6 +136,7 @@ let sources = [];
 document.addEventListener("DOMContentLoaded", () => {
   try {
     renderInterestCheckboxes();
+    renderUserSourceTagCheckboxes();
     bindOptionsForm();
     initializeSources();
   } catch (error) {
@@ -177,6 +179,26 @@ function renderInterestCheckboxes() {
   }
 }
 
+function renderUserSourceTagCheckboxes() {
+  const container = document.getElementById("userSourceTags");
+
+  for (const interest of INTERESTS) {
+    const label = document.createElement("label");
+    label.className = "checkbox-row";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.name = "userSourceTag";
+    checkbox.value = interest;
+
+    const text = document.createElement("span");
+    text.textContent = interest;
+
+    label.append(checkbox, text);
+    container.appendChild(label);
+  }
+}
+
 function bindOptionsForm() {
   const form = document.getElementById("optionsForm");
   const chaos = document.getElementById("chaos");
@@ -187,6 +209,10 @@ function bindOptionsForm() {
   document.getElementById("importButton").addEventListener("click", importSettings);
   document.getElementById("refreshFeedsButton").addEventListener("click", refreshFeedsNow);
   document.getElementById("diagnosticsButton").addEventListener("click", recalculateDiagnostics);
+  document.getElementById("saveUserSourceButton").addEventListener("click", saveUserSource);
+  document.getElementById("cancelUserSourceButton").addEventListener("click", resetUserSourceForm);
+  document.getElementById("exportSourcesButton").addEventListener("click", exportUserSources);
+  document.getElementById("importSourcesButton").addEventListener("click", importUserSources);
   chaos.addEventListener("input", () => updateChaosValue(chaos.value));
 }
 
@@ -246,9 +272,14 @@ async function saveSettings(event) {
 
 async function resetSettings() {
   try {
-    await chrome.storage.local.set({ ...DEFAULT_SETTINGS });
+    const current = normalizeSettings(await chrome.storage.local.get(DEFAULT_SETTINGS));
+    await chrome.storage.local.set({
+      ...DEFAULT_SETTINGS,
+      userSources: current.userSources,
+      feedCache: current.feedCache
+    });
     await loadSettings();
-    setStatus("Settings reset.");
+    setStatus("Settings reset. Custom sources were preserved.");
   } catch (error) {
     setStatus("Could not reset local settings.");
   }
@@ -311,6 +342,283 @@ async function importSettings() {
   }
 }
 
+async function saveUserSource() {
+  const currentId = document.getElementById("userSourceId").value;
+  const name = document.getElementById("userSourceName").value.trim();
+  const type = document.getElementById("userSourceType").value;
+  const url = normalizeUrl(document.getElementById("userSourceUrl").value);
+  const tags = [...document.querySelectorAll("input[name='userSourceTag']:checked")]
+    .map((checkbox) => checkbox.value);
+  const enabled = document.getElementById("userSourceEnabled").checked;
+
+  if (!name || !url || !["url", "rss"].includes(type) || !tags.length) {
+    setStatus("Custom source requires a name, HTTP/HTTPS URL, type, and at least one tag.");
+    return;
+  }
+
+  const settings = normalizeSettings(await chrome.storage.local.get(DEFAULT_SETTINGS));
+  const duplicate = sources.find((source) => (
+    normalizeUrlForComparison(source.url) === normalizeUrlForComparison(url) &&
+    !(source.sourceGroup === "user" && source.id === currentId)
+  ));
+  if (duplicate) {
+    setStatus(`Source URL already exists: ${duplicate.name}.`);
+    return;
+  }
+
+  if (type === "rss" && !await requestFeedPermission(url)) {
+    setStatus("RSS source was not saved because feed host access was not granted.");
+    return;
+  }
+
+  const now = Date.now();
+  const existing = settings.userSources.find((source) => source.id === currentId);
+  const userSource = {
+    id: existing?.id || createLocalId(),
+    type,
+    name,
+    url,
+    tags,
+    enabled,
+    createdAt: existing?.createdAt || now,
+    updatedAt: now
+  };
+  const userSources = existing
+    ? settings.userSources.map((source) => source.id === existing.id ? userSource : source)
+    : [...settings.userSources, userSource];
+
+  await chrome.storage.local.set({ userSources });
+  if (existing?.type === "rss" && (type !== "rss" || originPattern(existing.url) !== originPattern(url))) {
+    await removeUnusedFeedPermission(existing.url, userSources);
+  }
+  resetUserSourceForm();
+  await reloadSourcesAndSettings();
+  setStatus(existing ? `Updated custom source: ${name}.` : `Added custom source: ${name}.`);
+}
+
+async function deleteUserSource(id) {
+  const settings = normalizeSettings(await chrome.storage.local.get(DEFAULT_SETTINGS));
+  const source = settings.userSources.find((item) => item.id === id);
+  if (!source || !window.confirm(`Delete custom source "${source.name}"?`)) {
+    return;
+  }
+
+  const userSources = settings.userSources.filter((item) => item.id !== id);
+  const feedCache = { ...settings.feedCache };
+  delete feedCache[`user:${id}`];
+  await chrome.storage.local.set({ userSources, feedCache });
+  if (source.type === "rss") {
+    await removeUnusedFeedPermission(source.url, userSources);
+  }
+  resetUserSourceForm();
+  await reloadSourcesAndSettings();
+  setStatus(`Deleted custom source: ${source.name}.`);
+}
+
+function editUserSource(id) {
+  const source = sources.find((item) => item.sourceGroup === "user" && item.id === id);
+  if (!source) {
+    setStatus("Custom source could not be found.");
+    return;
+  }
+
+  document.getElementById("userSourceId").value = source.id;
+  document.getElementById("userSourceName").value = source.name;
+  document.getElementById("userSourceType").value = source.type;
+  document.getElementById("userSourceUrl").value = source.url;
+  document.getElementById("userSourceEnabled").checked = source.enabled !== false;
+  for (const checkbox of document.querySelectorAll("input[name='userSourceTag']")) {
+    checkbox.checked = source.tags.includes(checkbox.value);
+  }
+  document.getElementById("saveUserSourceButton").textContent = "Save custom source";
+  document.getElementById("cancelUserSourceButton").hidden = false;
+  document.getElementById("userSourceName").focus();
+}
+
+async function toggleUserSource(id, enabled) {
+  const settings = normalizeSettings(await chrome.storage.local.get(DEFAULT_SETTINGS));
+  const target = settings.userSources.find((source) => source.id === id);
+  if (enabled && target?.type === "rss" && !await requestFeedPermission(target.url)) {
+    await reloadSourcesAndSettings();
+    setStatus("RSS source remains disabled because feed host access was not granted.");
+    return;
+  }
+  const userSources = settings.userSources.map((source) => (
+    source.id === id ? { ...source, enabled, updatedAt: Date.now() } : source
+  ));
+  await chrome.storage.local.set({ userSources });
+  await reloadSourcesAndSettings();
+  setStatus(enabled ? "Custom source enabled." : "Custom source disabled.");
+}
+
+function resetUserSourceForm() {
+  document.getElementById("userSourceId").value = "";
+  document.getElementById("userSourceName").value = "";
+  document.getElementById("userSourceType").value = "url";
+  document.getElementById("userSourceUrl").value = "";
+  document.getElementById("userSourceEnabled").checked = true;
+  for (const checkbox of document.querySelectorAll("input[name='userSourceTag']")) {
+    checkbox.checked = false;
+  }
+  document.getElementById("saveUserSourceButton").textContent = "Add custom source";
+  document.getElementById("cancelUserSourceButton").hidden = true;
+}
+
+async function exportUserSources() {
+  const settings = normalizeSettings(await chrome.storage.local.get(DEFAULT_SETTINGS));
+  const sourcePack = {
+    format: "stumblr-source-pack",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    sources: settings.userSources
+  };
+  document.getElementById("sourcePackJson").value = JSON.stringify(sourcePack, null, 2);
+  setStatus(`Exported ${settings.userSources.length} custom sources.`);
+}
+
+async function importUserSources() {
+  let sourcePack;
+  try {
+    sourcePack = JSON.parse(document.getElementById("sourcePackJson").value);
+  } catch (error) {
+    setStatus("Source pack import failed: invalid JSON.");
+    return;
+  }
+
+  if (sourcePack?.format !== "stumblr-source-pack" || sourcePack?.version !== 1 || !Array.isArray(sourcePack.sources)) {
+    setStatus("Source pack import failed: unsupported format or version.");
+    return;
+  }
+
+  const settings = normalizeSettings(await chrome.storage.local.get(DEFAULT_SETTINGS));
+  const existingUrls = new Set(sources.map((source) => normalizeUrlForComparison(source.url)));
+  const existingIds = new Set(settings.userSources.map((source) => source.id));
+  const candidates = [];
+  let invalid = 0;
+  let skippedDuplicate = 0;
+
+  for (const rawSource of sourcePack.sources) {
+    const source = normalizeImportedUserSource(rawSource);
+    if (!source) {
+      invalid += 1;
+      continue;
+    }
+
+    const urlKey = normalizeUrlForComparison(source.url);
+    if (existingUrls.has(urlKey)) {
+      skippedDuplicate += 1;
+      continue;
+    }
+
+    if (existingIds.has(source.id)) {
+      source.id = createLocalId();
+    }
+
+    existingUrls.add(urlKey);
+    existingIds.add(source.id);
+    candidates.push(source);
+  }
+
+  const rssOrigins = unique(candidates
+    .filter((source) => source.type === "rss")
+    .map((source) => originPattern(source.url)));
+  let permissionGranted = true;
+  if (rssOrigins.length) {
+    permissionGranted = await requestOrigins(rssOrigins);
+  }
+  if (!permissionGranted) {
+    for (const source of candidates) {
+      if (source.type === "rss") {
+        source.enabled = false;
+      }
+    }
+  }
+
+  await chrome.storage.local.set({ userSources: [...settings.userSources, ...candidates] });
+  await reloadSourcesAndSettings();
+  const permissionNote = permissionGranted ? "" : " Imported RSS sources were disabled because host access was denied.";
+  setStatus(`Source pack import: ${candidates.length} imported, ${skippedDuplicate} duplicates skipped, ${invalid} invalid.${permissionNote}`);
+}
+
+function normalizeImportedUserSource(source) {
+  if (!source || typeof source !== "object" || Array.isArray(source)) {
+    return null;
+  }
+
+  const type = source.type === "url" || source.type === "rss" ? source.type : "";
+  const id = typeof source.id === "string" ? source.id.trim() : "";
+  const name = typeof source.name === "string" ? source.name.trim() : "";
+  const url = normalizeUrl(source.url);
+  const tags = Array.isArray(source.tags)
+    ? unique(source.tags.filter((tag) => INTERESTS.includes(tag)))
+    : [];
+  if (!id || !type || !name || !url || !tags.length) {
+    return null;
+  }
+
+  const now = Date.now();
+  return {
+    id,
+    type,
+    name,
+    url,
+    tags,
+    enabled: source.enabled !== false,
+    createdAt: Number.isFinite(Number(source.createdAt)) ? Number(source.createdAt) : now,
+    updatedAt: Number.isFinite(Number(source.updatedAt)) ? Number(source.updatedAt) : now
+  };
+}
+
+async function reloadSourcesAndSettings() {
+  sources = window.StumblrFeeds ? await window.StumblrFeeds.loadSources() : [];
+  const settings = normalizeSettings(await chrome.storage.local.get(DEFAULT_SETTINGS));
+  renderSources(settings);
+  renderSavedState(settings);
+}
+
+async function requestFeedPermission(url) {
+  return requestOrigins([originPattern(url)]);
+}
+
+async function requestOrigins(origins) {
+  try {
+    if (await chrome.permissions.contains({ origins })) {
+      return true;
+    }
+    return await chrome.permissions.request({ origins });
+  } catch (error) {
+    return false;
+  }
+}
+
+async function removeUnusedFeedPermission(url, userSources) {
+  const origin = originPattern(url);
+  const stillUsed = userSources.some((source) => (
+    source.type === "rss" && originPattern(source.url) === origin
+  ));
+  if (stillUsed) {
+    return;
+  }
+
+  try {
+    await chrome.permissions.remove({ origins: [origin] });
+  } catch (error) {
+    // Permission cleanup is best-effort and does not affect source deletion.
+  }
+}
+
+function originPattern(url) {
+  const parsed = new URL(url);
+  return `${parsed.protocol}//${parsed.host}/*`;
+}
+
+function createLocalId() {
+  if (globalThis.crypto?.randomUUID) {
+    return crypto.randomUUID();
+  }
+  return `source-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
 function normalizeSettings(settings) {
   const interests = Array.isArray(settings.interests)
     ? settings.interests.filter((interest) => INTERESTS.includes(interest))
@@ -328,12 +636,32 @@ function normalizeSettings(settings) {
     recentStumbles: normalizeUrlKeys(settings.recentStumbles).slice(0, 25),
     recentDomains: normalizeDomains(settings.recentDomains).slice(0, 15),
     recentSources: normalizeSourceNames(settings.recentSources).slice(0, 15),
+    userSources: normalizeUserSources(settings.userSources),
     sourceStates: normalizeSourceStates(settings.sourceStates),
     feedCache: normalizeFeedCache(settings.feedCache),
     lastFeedRefreshAt: typeof settings.lastFeedRefreshAt === "string" ? settings.lastFeedRefreshAt : "",
     feedCacheTtlMs: clampNumber(settings.feedCacheTtlMs, 60 * 1000, 24 * 60 * 60 * 1000, DEFAULT_SETTINGS.feedCacheTtlMs),
     allowOffTopicFallback: settings.allowOffTopicFallback === true
   };
+}
+
+function normalizeUserSources(value) {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  const seen = new Set();
+  return value
+    .map(normalizeImportedUserSource)
+    .filter(Boolean)
+    .filter((source) => {
+      const key = normalizeUrlForComparison(source.url);
+      if (!key || seen.has(key)) {
+        return false;
+      }
+      seen.add(key);
+      return true;
+    });
 }
 
 function normalizeDomains(domains) {
@@ -427,6 +755,8 @@ function normalizeVisitedEntry(entry) {
     sourceName: typeof entry.sourceName === "string" ? entry.sourceName : "",
     sourceType: typeof entry.sourceType === "string" ? entry.sourceType : "",
     sourceUrl: typeof entry.sourceUrl === "string" ? entry.sourceUrl : "",
+    sourceGroup: entry.sourceGroup === "user" ? "user" : "built-in",
+    sourceId: typeof entry.sourceId === "string" ? entry.sourceId : "",
     tags: Array.isArray(entry.tags)
       ? entry.tags.filter((tag) => INTERESTS.includes(tag))
       : []
@@ -535,7 +865,7 @@ function normalizeFeedCache(feedCache) {
   return Object.fromEntries(Object.values(feedCache)
     .map(normalizeFeedCacheEntry)
     .filter(Boolean)
-    .map((entry) => [entry.sourceUrl, entry]));
+    .map((entry) => [entry.cacheKey, entry]));
 }
 
 function normalizeFeedCacheEntry(entry) {
@@ -549,8 +879,15 @@ function normalizeFeedCacheEntry(entry) {
   }
 
   return {
+    cacheKey: typeof entry.cacheKey === "string" && entry.cacheKey
+      ? entry.cacheKey
+      : entry.sourceGroup === "user" && entry.sourceId
+        ? `user:${entry.sourceId}`
+        : `built-in:${sourceUrl}`,
     sourceUrl,
     sourceName: typeof entry.sourceName === "string" ? entry.sourceName : sourceUrl,
+    sourceGroup: entry.sourceGroup === "user" ? "user" : "built-in",
+    sourceId: typeof entry.sourceId === "string" ? entry.sourceId : "",
     fetchedAt: typeof entry.fetchedAt === "string" ? entry.fetchedAt : "",
     error: typeof entry.error === "string" ? entry.error : "",
     items: Array.isArray(entry.items)
@@ -598,6 +935,8 @@ function normalizeLastStumble(lastStumble) {
     sourceName: typeof lastStumble.sourceName === "string" ? lastStumble.sourceName : "",
     sourceType: typeof lastStumble.sourceType === "string" ? lastStumble.sourceType : "",
     sourceUrl: typeof lastStumble.sourceUrl === "string" ? lastStumble.sourceUrl : "",
+    sourceGroup: lastStumble.sourceGroup === "user" ? "user" : "built-in",
+    sourceId: typeof lastStumble.sourceId === "string" ? lastStumble.sourceId : "",
     tags: Array.isArray(lastStumble.tags)
       ? lastStumble.tags.filter((tag) => INTERESTS.includes(tag))
       : [],
@@ -634,6 +973,10 @@ function clampNumber(value, min, max, fallback) {
     return fallback;
   }
   return Math.min(max, Math.max(min, number));
+}
+
+function unique(values) {
+  return [...new Set(values)];
 }
 
 function updateChaosValue(value) {
@@ -678,7 +1021,13 @@ async function recalculateDiagnostics() {
 
 function renderDiagnostics(diagnostics) {
   document.getElementById("diagnosticTotalSources").textContent = valueOrDash(diagnostics?.totalSourceCount);
+  document.getElementById("diagnosticBuiltInSources").textContent = valueOrDash(diagnostics?.builtInSourceCount);
+  document.getElementById("diagnosticUserSources").textContent = valueOrDash(diagnostics?.userSourceCount);
   document.getElementById("diagnosticEnabledSources").textContent = valueOrDash(diagnostics?.enabledSourceCount);
+  document.getElementById("diagnosticEnabledBuiltIn").textContent = valueOrDash(diagnostics?.enabledBuiltInSourceCount);
+  document.getElementById("diagnosticEnabledUser").textContent = valueOrDash(diagnostics?.enabledUserSourceCount);
+  document.getElementById("diagnosticRssFeeds").textContent = valueOrDash(diagnostics?.rssFeedCount);
+  document.getElementById("diagnosticCachedRssItems").textContent = valueOrDash(diagnostics?.cachedRssItemCount);
   document.getElementById("diagnosticStaticCandidates").textContent = valueOrDash(diagnostics?.totalStaticUrlCandidates);
   document.getElementById("diagnosticRssCandidates").textContent = valueOrDash(diagnostics?.totalCachedRssCandidates);
   document.getElementById("diagnosticDiverseFreshCandidates").textContent = valueOrDash(diagnostics?.diverseUnvisitedMatchingCandidates);
@@ -693,6 +1042,12 @@ function renderDiagnostics(diagnostics) {
   document.getElementById("diagnosticZeroInterests").textContent = Array.isArray(diagnostics?.zeroCandidateInterests)
     ? diagnostics.zeroCandidateInterests.join(", ") || "none"
     : "-";
+  document.getElementById("diagnosticLowCoverage").textContent = Array.isArray(diagnostics?.lowCoverageInterests)
+    ? diagnostics.lowCoverageInterests.map((item) => `${item.interest}: ${item.count}`).join(", ") || "none"
+    : "-";
+  document.getElementById("diagnosticUserCoverage").textContent = Array.isArray(diagnostics?.userSourceCoverageByTag)
+    ? diagnostics.userSourceCoverageByTag.map((item) => `${item.interest}: ${item.count}`).join(", ") || "none"
+    : "-";
 }
 
 function valueOrDash(value) {
@@ -700,49 +1055,114 @@ function valueOrDash(value) {
 }
 
 function renderSources(settings) {
-  const container = document.getElementById("sourceList");
-  container.textContent = "";
-
-  if (!sources.length) {
-    const empty = document.createElement("p");
-    empty.className = "muted";
-    empty.textContent = "No sources found.";
-    container.appendChild(empty);
-    return;
-  }
+  const builtInContainer = document.getElementById("builtInSourceList");
+  const userContainer = document.getElementById("userSourceList");
+  builtInContainer.textContent = "";
+  userContainer.textContent = "";
 
   const sourceStates = window.StumblrFeeds
     ? window.StumblrFeeds.sourceStatesFromSources(sources, settings)
     : settings.sourceStates;
+  const builtInSources = sources.filter((source) => source.sourceGroup !== "user");
+  const userSources = sources.filter((source) => source.sourceGroup === "user");
 
-  for (const source of sources) {
-    const key = window.StumblrFeeds.sourceKey(source);
-    const row = document.createElement("label");
-    row.className = "source-row";
+  for (const source of builtInSources) {
+    builtInContainer.appendChild(createBuiltInSourceRow(source, sourceStates));
+  }
 
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.name = "source";
-    checkbox.value = key;
-    checkbox.checked = sourceStates[key] !== false;
-
-    const details = document.createElement("span");
-    details.className = "source-details";
-
-    const name = document.createElement("span");
-    name.className = "source-name";
-    name.textContent = source.name;
-
-    const meta = document.createElement("span");
-    meta.className = "source-meta";
-    meta.textContent = `${source.type.toUpperCase()} · ${source.tags.join(", ") || "untagged"}`;
-
-    details.append(name, meta);
-    row.append(checkbox, details);
-    container.appendChild(row);
+  if (!userSources.length) {
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent = "No custom sources yet.";
+    userContainer.appendChild(empty);
+  } else {
+    for (const source of userSources) {
+      userContainer.appendChild(createUserSourceRow(source, settings));
+    }
   }
 
   renderLastFeedRefresh(settings);
+}
+
+function createBuiltInSourceRow(source, sourceStates) {
+  const key = window.StumblrFeeds.sourceKey(source);
+  const row = document.createElement("label");
+  row.className = "source-row";
+
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.name = "source";
+  checkbox.value = key;
+  checkbox.checked = sourceStates[key] !== false;
+
+  const details = sourceDetails(source, "Built-in");
+  row.append(checkbox, details);
+  return row;
+}
+
+function createUserSourceRow(source, settings) {
+  const row = document.createElement("div");
+  row.className = "source-row user-source-row";
+
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.checked = source.enabled !== false;
+  checkbox.addEventListener("change", () => toggleUserSource(source.id, checkbox.checked));
+
+  const details = sourceDetails(source, "Custom", feedStatusText(source, settings));
+  const actions = document.createElement("span");
+  actions.className = "source-row-actions";
+
+  const editButton = document.createElement("button");
+  editButton.type = "button";
+  editButton.textContent = "Edit";
+  editButton.addEventListener("click", () => editUserSource(source.id));
+
+  const deleteButton = document.createElement("button");
+  deleteButton.type = "button";
+  deleteButton.textContent = "Delete";
+  deleteButton.addEventListener("click", () => deleteUserSource(source.id));
+
+  actions.append(editButton, deleteButton);
+  row.append(checkbox, details, actions);
+  return row;
+}
+
+function sourceDetails(source, label, status = "") {
+  const details = document.createElement("span");
+  details.className = "source-details";
+
+  const name = document.createElement("span");
+  name.className = "source-name";
+  name.textContent = `${source.name} · ${label}`;
+
+  const meta = document.createElement("span");
+  meta.className = "source-meta";
+  meta.textContent = `${source.type.toUpperCase()} · ${source.tags.join(", ") || "untagged"}`;
+  details.append(name, meta);
+
+  if (status) {
+    const feedStatus = document.createElement("span");
+    feedStatus.className = "source-meta";
+    feedStatus.textContent = status;
+    details.appendChild(feedStatus);
+  }
+  return details;
+}
+
+function feedStatusText(source, settings) {
+  if (source.type !== "rss") {
+    return "";
+  }
+
+  const entry = settings.feedCache[`user:${source.id}`];
+  if (!entry) {
+    return "Not refreshed";
+  }
+  const refreshed = entry.fetchedAt ? new Date(entry.fetchedAt).toLocaleString() : "Never";
+  const stale = !entry.fetchedAt || Date.now() - Date.parse(entry.fetchedAt) > settings.feedCacheTtlMs;
+  const state = entry.error ? `Failed: ${entry.error}` : stale ? "Stale" : "Fresh";
+  return `${state} · ${entry.items.length} items · ${refreshed}`;
 }
 
 function renderLastFeedRefresh(settings) {

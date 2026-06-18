@@ -131,6 +131,57 @@ Stumblr stores normalized visited URL keys and a bounded `recentStumbles` list i
    chrome.storage.local.clear()
    ```
 
+## My custom source does not appear
+
+1. Confirm the source is enabled in Options.
+2. Confirm it has at least one tag matching the selected interests.
+3. Confirm the URL uses `http://` or `https://`.
+4. Check that the same normalized URL is not already a built-in or custom source.
+5. Click **Recalculate diagnostics** and inspect custom source coverage.
+6. Inspect local custom sources:
+
+   ```js
+   chrome.storage.local.get(["userSources"]).then(console.log)
+   ```
+
+## My RSS feed has no items
+
+1. Confirm the custom RSS source is enabled.
+2. Click **Refresh feeds now**.
+3. Confirm Chrome or Brave granted access to the feed host.
+4. Check the custom source row for last refresh, item count, and last error.
+5. Open the Options or service worker console and inspect:
+
+   ```js
+   chrome.storage.local.get(["feedCache", "userSources"]).then(console.log)
+   ```
+
+6. Confirm the feed contains RSS `<item><link>` or Atom `<entry><link href="...">` entries.
+
+## Import skipped sources
+
+The import summary reports imported, duplicate, and invalid counts.
+
+1. Duplicate normalized URLs are skipped, including URLs already present in built-in sources.
+2. Invalid entries must include a valid type, name, HTTP/HTTPS URL, at least one known tag, and valid source-pack metadata.
+3. Validate a pack from the repository:
+
+   ```sh
+   node scripts/validate-source-pack.js path/to/source-pack.json
+   ```
+
+## Custom source repeats too often
+
+1. Add more custom sources with the same selected tag.
+2. Refresh custom RSS feeds to expand cached candidates.
+3. Check matching and fresh candidate counts in Options diagnostics.
+4. Confirm the custom source does not point to a single static landing page when you expect article-level variety.
+5. Review `recentStumbles`, `recentDomains`, and `recentSources` in local storage.
+
+## Source has unknown tags
+
+Custom source tags are currently limited to Stumblr's built-in interests. Edit the source and choose tags from the Options checkbox list. Source-pack entries containing unknown tags are rejected.
+
 ## Thumbs up/down or block cannot find a page
 
 If **Thumbs up**, **Thumbs down**, or **Block this domain** reports that no page was found:

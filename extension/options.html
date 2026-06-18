@@ -38,7 +38,58 @@
             <button id="refreshFeedsButton" type="button">Refresh feeds now</button>
             <span id="lastFeedRefresh" class="meta">Never refreshed</span>
           </div>
-          <div id="sourceList" class="source-list"></div>
+          <div class="source-manager-grid">
+            <div>
+              <h3>Built-in sources</h3>
+              <div id="builtInSourceList" class="source-list"></div>
+            </div>
+            <div>
+              <h3>Custom sources</h3>
+              <div id="userSourceList" class="source-list"></div>
+            </div>
+          </div>
+
+          <div id="userSourceForm" class="source-editor">
+            <input id="userSourceId" type="hidden">
+            <div class="source-form-grid">
+              <label>
+                <span class="field-label">Name</span>
+                <input id="userSourceName" type="text" maxlength="120" required>
+              </label>
+              <label>
+                <span class="field-label">Type</span>
+                <select id="userSourceType">
+                  <option value="url">URL</option>
+                  <option value="rss">RSS / Atom</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              <span class="field-label">URL</span>
+              <input id="userSourceUrl" type="url" placeholder="https://example.com/" required>
+            </label>
+            <div>
+              <span class="field-label">Tags</span>
+              <div id="userSourceTags" class="checkbox-grid compact-checkbox-grid"></div>
+            </div>
+            <label class="checkbox-row">
+              <input id="userSourceEnabled" type="checkbox" checked>
+              <span>Enabled</span>
+            </label>
+            <div class="form-actions">
+              <button id="saveUserSourceButton" class="primary" type="button">Add custom source</button>
+              <button id="cancelUserSourceButton" type="button" hidden>Cancel edit</button>
+            </div>
+          </div>
+
+          <div class="source-pack">
+            <h3>Custom source packs</h3>
+            <div class="form-actions">
+              <button id="exportSourcesButton" type="button">Export user sources JSON</button>
+              <button id="importSourcesButton" type="button">Import user sources JSON</button>
+            </div>
+            <textarea id="sourcePackJson" rows="10" spellcheck="false" placeholder="{&#10;  &quot;format&quot;: &quot;stumblr-source-pack&quot;,&#10;  &quot;version&quot;: 1,&#10;  &quot;sources&quot;: []&#10;}"></textarea>
+          </div>
         </section>
 
         <section class="section">
@@ -85,8 +136,32 @@
               <dd id="diagnosticTotalSources">-</dd>
             </div>
             <div>
+              <dt>Built-in sources</dt>
+              <dd id="diagnosticBuiltInSources">-</dd>
+            </div>
+            <div>
+              <dt>Custom sources</dt>
+              <dd id="diagnosticUserSources">-</dd>
+            </div>
+            <div>
               <dt>Enabled sources</dt>
               <dd id="diagnosticEnabledSources">-</dd>
+            </div>
+            <div>
+              <dt>Enabled built-in</dt>
+              <dd id="diagnosticEnabledBuiltIn">-</dd>
+            </div>
+            <div>
+              <dt>Enabled custom</dt>
+              <dd id="diagnosticEnabledUser">-</dd>
+            </div>
+            <div>
+              <dt>RSS feeds</dt>
+              <dd id="diagnosticRssFeeds">-</dd>
+            </div>
+            <div>
+              <dt>Cached RSS items</dt>
+              <dd id="diagnosticCachedRssItems">-</dd>
             </div>
             <div>
               <dt>Static candidates</dt>
@@ -119,6 +194,14 @@
             <div>
               <dt>Zero-candidate interests</dt>
               <dd id="diagnosticZeroInterests">-</dd>
+            </div>
+            <div>
+              <dt>Low coverage</dt>
+              <dd id="diagnosticLowCoverage">-</dd>
+            </div>
+            <div>
+              <dt>Custom coverage</dt>
+              <dd id="diagnosticUserCoverage">-</dd>
             </div>
           </dl>
         </section>

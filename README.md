@@ -161,13 +161,17 @@ Stumblr is local-only in this MVP.
 - Preferences and feedback stay in `chrome.storage.local`.
 - The extension loads its bundled `data/seed-sites.json` file for source metadata.
 - Enabled RSS/Atom sources are fetched directly by the extension and cached locally.
+- Custom source lists remain in local browser storage and are never sent to a Stumblr backend.
+- Custom RSS/Atom feeds are fetched directly from the user-configured host after browser permission is granted.
 - No telemetry, analytics, accounts, backend calls, or remote tracking are added by interest selection or feedback.
 
 Chrome still connects to enabled feed hosts during feed refresh and navigates to the selected third-party webpage when you stumble. Those destination sites may have their own logging, cookies, and privacy policies.
 
 ## Discovery sources
 
-Stumblr supports two source types in `extension/data/seed-sites.json`.
+Stumblr combines built-in curated sources from `extension/data/seed-sites.json` with custom user sources stored in `chrome.storage.local`.
+
+Both source groups support two source types.
 
 Static URL sources use `"type": "url"` and point directly at a page that can be opened when selected. They work without fetching any remote metadata before stumbling.
 
@@ -182,6 +186,44 @@ Each source has:
 - `enabled`: default source state
 
 The bundled sources include curated security references such as OWASP, PortSwigger, MITRE ATT&CK, LOLBAS, GTFOBins, PayloadsAllTheThings, HackTricks, The DFIR Report, Malware-Traffic-Analysis.net, CISA KEV, NVD, Google Project Zero, Trail of Bits, SpecterOps, NetSPI, Black Hills Information Security, TrustedSec, Mandiant, Microsoft Security, Elastic Security, Splunk Security, SANS ISC, Assetnote, and Bishop Fox. General technical discovery sources include Awesome Selfhosted, Kubernetes, Docker, Tailscale, Go, Python, Rust, Julia Evans, Raspberry Pi, Adafruit, 512 Pixels, Hackaday, retro computing, weird-web, and humor sources.
+
+## Custom sources
+
+Open Options and use the **Custom sources** editor:
+
+1. Enter a source name.
+2. Choose `URL` for a direct page or `RSS / Atom` for a feed.
+3. Enter an `http://` or `https://` URL.
+4. Select one or more known interests.
+5. Choose whether the source is enabled.
+6. Click **Add custom source**.
+
+Built-in sources can be enabled or disabled but cannot be edited. Custom sources can be added, edited, deleted, enabled, or disabled.
+
+Custom static URLs immediately participate in the same hard interest filtering, scoring, blocking, diagnostics, and repeat protection as built-in sources. Custom RSS/Atom feeds use the same local feed cache and refresh workflow. Chrome or Brave asks for access to the specific custom feed host when an RSS source is added or enabled.
+
+Stumblr rejects duplicate custom URLs and built-in source URLs by default.
+
+### Source packs
+
+Options exports only custom sources using this local JSON wrapper:
+
+```json
+{
+  "format": "stumblr-source-pack",
+  "version": 1,
+  "exportedAt": "2026-06-18T00:00:00.000Z",
+  "sources": []
+}
+```
+
+Import preserves existing custom sources, skips duplicate URLs, rejects invalid entries, and reports imported, duplicate, and invalid counts. Validate an exported pack with:
+
+```sh
+node scripts/validate-source-pack.js path/to/source-pack.json
+```
+
+Custom sources improve niche discovery and reduce repeats by adding more matching URLs and feed items to narrow interest pools.
 
 ## Feed cache
 
@@ -198,7 +240,7 @@ Low chaos favors weighted matches. High chaos increases the chance of ignoring w
 ## Roadmap
 
 - More seed packs and optional import/export.
-- Custom source management for user-provided local source packs.
+- Optional shared source-pack discovery without uploading local preferences.
 - Per-interest enable/disable counts and better local explainability.
 - Better duplicate handling across related URLs.
 - Optional Firefox-compatible manifest packaging.

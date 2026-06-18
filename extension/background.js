@@ -88,6 +88,7 @@ const DEFAULT_SETTINGS = {
   recentStumbles: [],
   recentDomains: [],
   recentSources: [],
+  userSources: [],
   sourceStates: {},
   feedCache: {},
   lastFeedRefreshAt: "",
@@ -185,6 +186,7 @@ function normalizeSettings(settings) {
     recentStumbles: normalizeUrlKeys(settings.recentStumbles).slice(0, RECENT_STUMBLES_LIMIT),
     recentDomains: normalizeDomains(settings.recentDomains).slice(0, RECENT_DOMAINS_LIMIT),
     recentSources: normalizeSourceNames(settings.recentSources).slice(0, RECENT_SOURCES_LIMIT),
+    userSources: normalizeUserSources(settings.userSources),
     sourceStates: normalizeSourceStates(settings.sourceStates),
     feedCache: normalizeFeedCache(settings.feedCache),
     lastFeedRefreshAt: typeof settings.lastFeedRefreshAt === "string" ? settings.lastFeedRefreshAt : "",
@@ -201,7 +203,7 @@ async function stumble() {
     return { ok: false, message: "No active tab found." };
   }
 
-  const sites = await loadSeedSites();
+  const sites = await loadSeedSites(settings.userSources);
   const result = buildCandidatePool(sites, settings);
   const candidates = result.candidates;
 
@@ -233,7 +235,7 @@ async function stumble() {
   };
 }
 
-async function loadSeedSites() {
+async function loadSeedSites(userSources = []) {
   try {
     const seedUrl = chrome.runtime.getURL("data/seed-sites.json");
     const response = await fetch(seedUrl);
@@ -242,7 +244,10 @@ async function loadSeedSites() {
     }
 
     const data = await response.json();
-    return Array.isArray(data?.sites) ? data.sites : [];
+    const builtInSources = Array.isArray(data?.sites)
+      ? data.sites.map((source) => ({ ...source, sourceGroup: "built-in" }))
+      : [];
+    return [...builtInSources, ...userSources.map((source) => ({ ...source, sourceGroup: "user" }))];
   } catch (error) {
     return [];
   }
@@ -258,7 +263,7 @@ function buildCandidatePool(sites, settings) {
   const staticSites = sources
     .filter((source) => source.type === "url" && isSourceEnabled(source, settings.sourceStates));
   const feedSites = buildFeedCandidates(sources, settings)
-    .filter((site) => isSourceEnabled({ type: "rss", url: site.sourceUrl, enabled: true }, settings.sourceStates));
+    .filter((site) => isSourceEnabled(site, settings.sourceStates));
 
   const validSites = uniqueCandidatesByKey([...staticSites, ...feedSites]
     .filter((site) => site?.url && Array.isArray(site.tags))
@@ -374,12 +379,12 @@ function noMatchesMessage(sources, settings) {
 }
 
 function buildFeedCandidates(sources, settings) {
-  const enabledFeedUrls = new Set(sources
+  const enabledFeedKeys = new Set(sources
     .filter((source) => source.type === "rss" && isSourceEnabled(source, settings.sourceStates))
-    .map((source) => source.url));
+    .map(feedCacheKey));
 
   return Object.values(settings.feedCache)
-    .filter((entry) => enabledFeedUrls.has(entry.sourceUrl))
+    .filter((entry) => enabledFeedKeys.has(entry.cacheKey))
     .flatMap((entry) => entry.items.map((item) => ({
       name: item.title || entry.sourceName || item.url,
       title: item.title || entry.sourceName || item.url,
@@ -388,6 +393,9 @@ function buildFeedCandidates(sources, settings) {
       sourceType: "rss",
       sourceName: entry.sourceName,
       sourceUrl: entry.sourceUrl,
+      sourceGroup: entry.sourceGroup,
+      sourceId: entry.sourceId,
+      cacheKey: entry.cacheKey,
       publishedAt: item.publishedAt || ""
     })));
 }
@@ -406,6 +414,8 @@ function buildLastStumble(site, settings, result = {}) {
     sourceName: site.sourceName || site.name || site.title || "",
     sourceType: site.sourceType || site.type || "url",
     sourceUrl: site.sourceUrl || "",
+    sourceGroup: site.sourceGroup || "built-in",
+    sourceId: site.sourceId || site.id || "",
     tags: site.tags,
     reason: explainSelection(matchingTags, domainScore, settings.chaos, site.sourceType, repeatStatus),
     score,
@@ -550,6 +560,8 @@ async function recordVisitedUrl(url, settings, lastStumble) {
     sourceName: lastStumble?.sourceName || "",
     sourceType: lastStumble?.sourceType || "",
     sourceUrl: lastStumble?.sourceUrl || "",
+    sourceGroup: lastStumble?.sourceGroup || "built-in",
+    sourceId: lastStumble?.sourceId || "",
     tags: arrayOrDefault(lastStumble?.tags, [])
   };
   const visitedUrls = [entry, ...settings.visitedUrls.filter((item) => item.key !== key)]
@@ -570,13 +582,13 @@ async function recordVisitedUrl(url, settings, lastStumble) {
 
 async function getDiagnostics() {
   const settings = await ensureSettings();
-  const sites = await loadSeedSites();
+  const sites = await loadSeedSites(settings.userSources);
   const sources = sites.map(normalizeSource).filter(Boolean);
   const sourceStates = settings.sourceStates;
   const enabledSources = sources.filter((source) => isSourceEnabled(source, sourceStates));
   const staticCandidates = enabledSources.filter((source) => source.type === "url");
   const rssCandidates = buildFeedCandidates(sources, settings)
-    .filter((site) => isSourceEnabled({ type: "rss", url: site.sourceUrl, enabled: true }, sourceStates));
+    .filter((site) => isSourceEnabled(site, sourceStates));
   const blockedDomains = new Set(settings.blockedDomains);
   const validCandidates = uniqueCandidatesByKey([...staticCandidates, ...rssCandidates]
     .filter((site) => site?.url && Array.isArray(site.tags))
@@ -618,7 +630,13 @@ async function getDiagnostics() {
     ok: true,
     diagnostics: {
       totalSourceCount: sources.length,
+      builtInSourceCount: sources.filter((source) => source.sourceGroup === "built-in").length,
+      userSourceCount: sources.filter((source) => source.sourceGroup === "user").length,
       enabledSourceCount: enabledSources.length,
+      enabledBuiltInSourceCount: enabledSources.filter((source) => source.sourceGroup === "built-in").length,
+      enabledUserSourceCount: enabledSources.filter((source) => source.sourceGroup === "user").length,
+      rssFeedCount: enabledSources.filter((source) => source.type === "rss").length,
+      cachedRssItemCount: rssCandidates.length,
       totalStaticUrlCandidates: staticCandidates.length,
       totalCachedRssCandidates: rssCandidates.length,
       totalValidCandidates: validCandidates.length,
@@ -629,7 +647,9 @@ async function getDiagnostics() {
       recentDomainsCount: settings.recentDomains.length,
       recentSourcesCount: settings.recentSources.length,
       topInterestsByCandidateCount: sortedInterests.slice(0, 10).map(([interest, count]) => ({ interest, count })),
-      zeroCandidateInterests: sortedInterests.filter(([, count]) => count === 0).map(([interest]) => interest)
+      zeroCandidateInterests: sortedInterests.filter(([, count]) => count === 0).map(([interest]) => interest),
+      lowCoverageInterests: sortedInterests.filter(([, count]) => count > 0 && count < 5).map(([interest, count]) => ({ interest, count })),
+      userSourceCoverageByTag: countCoverageByTag(sources.filter((source) => source.sourceGroup === "user"))
     }
   };
 }
@@ -708,24 +728,51 @@ function normalizeSource(source) {
     return null;
   }
 
-  return {
+  const sourceGroup = source.sourceGroup === "user" ? "user" : "built-in";
+  const normalized = {
     type,
     name: typeof source.name === "string" && source.name.trim() ? source.name.trim() : url,
     title: typeof source.title === "string" && source.title.trim() ? source.title.trim() : "",
     url,
     tags: arrayOrDefault(source.tags, []).filter((tag) => INTERESTS.includes(tag)),
     enabled: source.enabled !== false,
-    sourceType: type === "rss" ? "rss" : "url"
+    sourceType: type === "rss" ? "rss" : "url",
+    sourceGroup
   };
+
+  if (sourceGroup === "user") {
+    const id = typeof source.id === "string" ? source.id.trim() : "";
+    if (!id) {
+      return null;
+    }
+    normalized.id = id;
+    normalized.sourceId = id;
+  }
+
+  normalized.cacheKey = feedCacheKey(normalized);
+  return normalized;
 }
 
 function sourceKey(source) {
+  if (source.sourceGroup === "user" && (source.id || source.sourceId)) {
+    return `user:${source.id || source.sourceId}`;
+  }
   return `${source.type}:${source.url}`;
 }
 
 function isSourceEnabled(source, sourceStates) {
+  if (source.sourceGroup === "user") {
+    return source.enabled !== false;
+  }
   const key = sourceKey(source);
   return typeof sourceStates[key] === "boolean" ? sourceStates[key] : source.enabled !== false;
+}
+
+function feedCacheKey(source) {
+  const id = source.id || source.sourceId;
+  return source.sourceGroup === "user" && id
+    ? `user:${id}`
+    : `built-in:${source.url || source.sourceUrl}`;
 }
 
 function sourceId(site) {
@@ -816,6 +863,8 @@ function normalizeVisitedEntry(entry) {
     sourceName: typeof entry.sourceName === "string" ? entry.sourceName : "",
     sourceType: typeof entry.sourceType === "string" ? entry.sourceType : "",
     sourceUrl: typeof entry.sourceUrl === "string" ? entry.sourceUrl : "",
+    sourceGroup: entry.sourceGroup === "user" ? "user" : "built-in",
+    sourceId: typeof entry.sourceId === "string" ? entry.sourceId : "",
     tags: arrayOrDefault(entry.tags, []).filter((tag) => INTERESTS.includes(tag))
   };
 }
@@ -909,7 +958,7 @@ function normalizeFeedCache(feedCache) {
   return Object.fromEntries(Object.values(feedCache)
     .map(normalizeFeedCacheEntry)
     .filter(Boolean)
-    .map((entry) => [entry.sourceUrl, entry]));
+    .map((entry) => [entry.cacheKey, entry]));
 }
 
 function normalizeFeedCacheEntry(entry) {
@@ -923,8 +972,15 @@ function normalizeFeedCacheEntry(entry) {
   }
 
   return {
+    cacheKey: typeof entry.cacheKey === "string" && entry.cacheKey
+      ? entry.cacheKey
+      : entry.sourceGroup === "user" && entry.sourceId
+        ? `user:${entry.sourceId}`
+        : `built-in:${sourceUrl}`,
     sourceUrl,
     sourceName: typeof entry.sourceName === "string" ? entry.sourceName : sourceUrl,
+    sourceGroup: entry.sourceGroup === "user" ? "user" : "built-in",
+    sourceId: typeof entry.sourceId === "string" ? entry.sourceId : "",
     fetchedAt: typeof entry.fetchedAt === "string" ? entry.fetchedAt : "",
     error: typeof entry.error === "string" ? entry.error : "",
     items: arrayOrDefault(entry.items, [])
@@ -954,6 +1010,64 @@ function normalizeFeedItem(item) {
   };
 }
 
+function normalizeUserSources(value) {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  const seenUrls = new Set();
+  return value
+    .map(normalizeUserSource)
+    .filter(Boolean)
+    .filter((source) => {
+      const key = normalizeUrlForComparison(source.url);
+      if (!key || seenUrls.has(key)) {
+        return false;
+      }
+      seenUrls.add(key);
+      return true;
+    });
+}
+
+function normalizeUserSource(source) {
+  if (!source || typeof source !== "object" || Array.isArray(source)) {
+    return null;
+  }
+
+  const id = typeof source.id === "string" ? source.id.trim() : "";
+  const type = source.type === "rss" ? "rss" : source.type === "url" ? "url" : "";
+  const name = typeof source.name === "string" ? source.name.trim() : "";
+  const url = normalizeUrl(source.url);
+  const tags = unique(arrayOrDefault(source.tags, []).filter((tag) => INTERESTS.includes(tag)));
+  if (!id || !type || !name || !url || !tags.length) {
+    return null;
+  }
+
+  const createdAt = Number.isFinite(Number(source.createdAt)) ? Number(source.createdAt) : Date.now();
+  return {
+    id,
+    type,
+    name,
+    url,
+    tags,
+    enabled: source.enabled !== false,
+    createdAt,
+    updatedAt: Number.isFinite(Number(source.updatedAt)) ? Number(source.updatedAt) : createdAt
+  };
+}
+
+function countCoverageByTag(sources) {
+  const counts = {};
+  for (const source of sources) {
+    for (const tag of source.tags) {
+      counts[tag] = (counts[tag] || 0) + 1;
+    }
+  }
+  return Object.entries(counts)
+    .sort((left, right) => right[1] - left[1] || left[0].localeCompare(right[0]))
+    .map(([interest, count]) => ({ interest, count }));
+}
+
 function normalizeLastStumble(lastStumble) {
   if (!lastStumble || typeof lastStumble !== "object" || Array.isArray(lastStumble)) {
     return null;
@@ -971,6 +1085,8 @@ function normalizeLastStumble(lastStumble) {
     sourceName: typeof lastStumble.sourceName === "string" ? lastStumble.sourceName : "",
     sourceType: typeof lastStumble.sourceType === "string" ? lastStumble.sourceType : "",
     sourceUrl: typeof lastStumble.sourceUrl === "string" ? lastStumble.sourceUrl : "",
+    sourceGroup: lastStumble.sourceGroup === "user" ? "user" : "built-in",
+    sourceId: typeof lastStumble.sourceId === "string" ? lastStumble.sourceId : "",
     tags: arrayOrDefault(lastStumble.tags, []).filter((tag) => INTERESTS.includes(tag)),
     reason: typeof lastStumble.reason === "string" ? lastStumble.reason : "",
     score: clampNumber(lastStumble.score, 0, 1000, 0),

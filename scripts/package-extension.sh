@@ -20,6 +20,10 @@ if [[ -f scripts/source-coverage.js ]]; then
   node scripts/source-coverage.js
 fi
 
+if [[ -f scripts/validate-source-pack.js && -f scripts/fixtures/source-pack-valid.json ]]; then
+  node scripts/validate-source-pack.js scripts/fixtures/source-pack-valid.json
+fi
+
 VERSION="$(node -e 'const fs = require("fs"); const manifest = JSON.parse(fs.readFileSync("extension/manifest.json", "utf8")); process.stdout.write(manifest.version);')"
 ZIP_PATH="$DIST_DIR/stumblr-${VERSION}-chrome.zip"
 

@@ -54,5 +54,9 @@
     "https://blog.rust-lang.org/*",
     "https://hacks.mozilla.org/*",
     "https://fedoramagazine.org/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
   ]
 }

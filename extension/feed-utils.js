@@ -4,21 +4,25 @@
 
   async function loadSources() {
     try {
-      const response = await fetch(chrome.runtime.getURL("data/seed-sites.json"));
-      if (!response.ok) {
-        return [];
-      }
-
-      const data = await response.json();
-      return Array.isArray(data?.sites)
-        ? data.sites.map(normalizeSource).filter(Boolean)
+      const [response, stored] = await Promise.all([
+        fetch(chrome.runtime.getURL("data/seed-sites.json")),
+        chrome.storage.local.get({ userSources: [] })
+      ]);
+      const data = response.ok ? await response.json() : { sites: [] };
+      const builtInSources = Array.isArray(data?.sites)
+        ? data.sites.map((source) => normalizeSource(source, "built-in")).filter(Boolean)
         : [];
+      const userSources = Array.isArray(stored.userSources)
+        ? stored.userSources.map((source) => normalizeSource(source, "user")).filter(Boolean)
+        : [];
+
+      return [...builtInSources, ...userSources];
     } catch (error) {
       return [];
     }
   }
 
-  function normalizeSource(source) {
+  function normalizeSource(source, sourceGroup = "built-in") {
     if (!source || typeof source !== "object") {
       return null;
     }
@@ -29,20 +33,46 @@
       return null;
     }
 
-    return {
+    const normalized = {
       type,
       name: typeof source.name === "string" && source.name.trim() ? source.name.trim() : url,
       url,
       tags: Array.isArray(source.tags) ? source.tags.filter(Boolean).map(String) : [],
-      enabled: source.enabled !== false
+      enabled: source.enabled !== false,
+      sourceGroup
     };
+
+    if (sourceGroup === "user") {
+      const id = typeof source.id === "string" && source.id.trim() ? source.id.trim() : "";
+      if (!id) {
+        return null;
+      }
+      normalized.id = id;
+      normalized.createdAt = Number.isFinite(Number(source.createdAt)) ? Number(source.createdAt) : Date.now();
+      normalized.updatedAt = Number.isFinite(Number(source.updatedAt)) ? Number(source.updatedAt) : normalized.createdAt;
+    }
+
+    normalized.cacheKey = feedCacheKey(normalized);
+    return normalized;
   }
 
   function sourceKey(source) {
+    if (source.sourceGroup === "user" && source.id) {
+      return `user:${source.id}`;
+    }
     return `${source.type}:${source.url}`;
   }
 
+  function feedCacheKey(source) {
+    return source.sourceGroup === "user" && source.id
+      ? `user:${source.id}`
+      : `built-in:${source.url}`;
+  }
+
   function isSourceEnabled(source, sourceStates = {}) {
+    if (source.sourceGroup === "user") {
+      return source.enabled !== false;
+    }
     const key = sourceKey(source);
     return typeof sourceStates[key] === "boolean" ? sourceStates[key] : source.enabled !== false;
   }
@@ -76,8 +106,8 @@
     let failed = 0;
 
     for (const source of rssSources) {
-      const key = source.url;
-      const cached = feedCache[key];
+      const key = source.cacheKey;
+      const cached = feedCache[key] || feedCache[source.url];
       const isFresh = cached?.fetchedAt && Date.now() - Date.parse(cached.fetchedAt) < ttlMs;
 
       if (!force && isFresh) {
@@ -86,14 +116,21 @@
       }
 
       try {
+        if (source.sourceGroup === "user" && !await hasFeedPermission(source.url)) {
+          throw new Error("Permission required for this feed host.");
+        }
         feedCache[key] = await fetchFeed(source);
+        delete feedCache[source.url];
         refreshed += 1;
       } catch (error) {
-        feedCache[key] = {
+        feedCache[source.cacheKey] = {
+          cacheKey: source.cacheKey,
           sourceUrl: source.url,
           sourceName: source.name,
+          sourceGroup: source.sourceGroup,
+          sourceId: source.id || "",
           fetchedAt: new Date().toISOString(),
-          error: "Feed refresh failed.",
+          error: error?.message || "Feed refresh failed.",
           items: Array.isArray(cached?.items) ? cached.items : []
         };
         failed += 1;
@@ -124,8 +161,11 @@
     }
 
     return {
+      cacheKey: source.cacheKey,
       sourceUrl: source.url,
       sourceName: source.name,
+      sourceGroup: source.sourceGroup,
+      sourceId: source.id || "",
       fetchedAt: new Date().toISOString(),
       error: "",
       items
@@ -140,7 +180,9 @@
         publishedAt: publishedAtFrom(item),
         tags: source.tags,
         sourceType: "rss",
-        sourceName: source.name
+        sourceName: source.name,
+        sourceGroup: source.sourceGroup,
+        sourceId: source.id || ""
       }));
 
     const atomItems = [...document.querySelectorAll("entry")]
@@ -150,7 +192,9 @@
         publishedAt: publishedAtFrom(entry),
         tags: source.tags,
         sourceType: "rss",
-        sourceName: source.name
+        sourceName: source.name,
+        sourceGroup: source.sourceGroup,
+        sourceId: source.id || ""
       }));
 
     return uniqueByUrl([...rssItems, ...atomItems])
@@ -188,6 +232,23 @@
   function normalizeTtl(value) {
     const ttl = Number(value);
     return Number.isFinite(ttl) && ttl > 0 ? ttl : FEED_CACHE_TTL_MS;
+  }
+
+  async function hasFeedPermission(url) {
+    if (!chrome.permissions?.contains) {
+      return false;
+    }
+
+    try {
+      return await chrome.permissions.contains({ origins: [originPattern(url)] });
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function originPattern(url) {
+    const parsed = new URL(url);
+    return `${parsed.protocol}//${parsed.host}/*`;
   }
 
   function normalizeUrl(value) {
@@ -253,6 +314,9 @@
     sourceKey,
     sourceStatesFromSources,
     isSourceEnabled,
-    normalizeUrl
+    normalizeUrl,
+    normalizeSource,
+    feedCacheKey,
+    originPattern
   };
 }());
