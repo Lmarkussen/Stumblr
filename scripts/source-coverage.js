@@ -83,6 +83,7 @@ const manifest = JSON.parse(fs.readFileSync("extension/manifest.json", "utf8"));
 const seedData = JSON.parse(fs.readFileSync("extension/data/seed-sites.json", "utf8"));
 const sites = Array.isArray(seedData.sites) ? seedData.sites : [];
 const errors = [];
+const duplicateUrls = [];
 const counts = Object.fromEntries(INTERESTS.map((interest) => [interest, 0]));
 const enabledCounts = Object.fromEntries(INTERESTS.map((interest) => [interest, 0]));
 const domainCounts = {};
@@ -116,7 +117,9 @@ for (const [index, site] of sites.entries()) {
 
   const normalized = normalizeUrlForComparison(parsed.href);
   if (urls.has(normalized)) {
-    errors.push(`${site.name || index}: duplicate normalized URL also used by ${urls.get(normalized)}.`);
+    const duplicate = `${site.name || index}: duplicate normalized URL also used by ${urls.get(normalized)}.`;
+    duplicateUrls.push(duplicate);
+    errors.push(duplicate);
   }
   urls.set(normalized, site.name || String(index));
 
@@ -156,8 +159,13 @@ const topDomains = Object.entries(domainCounts)
   .sort((left, right) => right[1] - left[1] || left[0].localeCompare(right[0]))
   .slice(0, 15);
 
-console.log(`Sources: ${sites.length}`);
-console.log(`RSS sources: ${sites.filter((site) => site.type === "rss").length}`);
+console.log(`Built-in sources: ${sites.length}`);
+console.log(`Built-in URL sources: ${sites.filter((site) => site.type === "url").length}`);
+console.log(`Built-in RSS sources: ${sites.filter((site) => site.type === "rss").length}`);
+console.log("Source coverage by interest:");
+for (const interest of INTERESTS) {
+  console.log(`  ${interest}: ${counts[interest]} (${enabledCounts[interest]} enabled)`);
+}
 console.log("Top source domains:");
 for (const [domain, count] of topDomains) {
   console.log(`  ${domain}: ${count}`);
@@ -168,6 +176,8 @@ console.log(lowCoverage.length ? lowCoverage.map((line) => `  ${line}`).join("\n
 
 console.log("Interests with zero sources:");
 console.log(zeroCoverage.length ? zeroCoverage.map((interest) => `  ${interest}`).join("\n") : "  none");
+console.log("Duplicate normalized URLs:");
+console.log(duplicateUrls.length ? duplicateUrls.map((duplicate) => `  ${duplicate}`).join("\n") : "  none");
 
 if (errors.length) {
   console.error(errors.join("\n"));

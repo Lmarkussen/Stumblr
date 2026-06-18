@@ -53,7 +53,16 @@
     "https://blog.python.org/*",
     "https://blog.rust-lang.org/*",
     "https://hacks.mozilla.org/*",
-    "https://fedoramagazine.org/*"
+    "https://fedoramagazine.org/*",
+    "https://hackaday.com/*",
+    "https://blog.adafruit.com/*",
+    "https://www.raspberrypi.com/*",
+    "https://blog.archive.org/*",
+    "https://www.cncf.io/*",
+    "https://www.docker.com/*",
+    "https://kubernetes.io/*",
+    "https://www.home-assistant.io/*",
+    "https://blogs.loc.gov/*"
   ],
   "optional_host_permissions": [
     "https://*/*",

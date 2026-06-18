@@ -358,6 +358,37 @@ a:focus-visible {
   min-height: 36px;
 }
 
+.interest-label {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.interest-coverage {
+  min-width: 26px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 1px 6px;
+  background: var(--bg);
+  color: var(--accent-strong);
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.interest-coverage[data-coverage="low"] {
+  border-color: var(--warning-text);
+  color: var(--warning-text);
+}
+
+.interest-coverage[data-coverage="zero"] {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
 .field-label {
   display: block;
   margin-bottom: 8px;

@@ -168,8 +168,17 @@ function renderInterestCheckboxes() {
       checkbox.value = interest;
 
       const text = document.createElement("span");
-      text.textContent = interest;
+      text.className = "interest-label";
 
+      const name = document.createElement("span");
+      name.textContent = interest;
+
+      const coverage = document.createElement("span");
+      coverage.className = "interest-coverage";
+      coverage.dataset.interestCoverage = interest;
+      coverage.textContent = "-";
+
+      text.append(name, coverage);
       label.append(checkbox, text);
       grid.appendChild(label);
     }
@@ -208,7 +217,7 @@ function bindOptionsForm() {
   document.getElementById("exportButton").addEventListener("click", exportSettings);
   document.getElementById("importButton").addEventListener("click", importSettings);
   document.getElementById("refreshFeedsButton").addEventListener("click", refreshFeedsNow);
-  document.getElementById("diagnosticsButton").addEventListener("click", recalculateDiagnostics);
+  document.getElementById("diagnosticsButton").addEventListener("click", () => recalculateDiagnostics(false));
   document.getElementById("saveUserSourceButton").addEventListener("click", saveUserSource);
   document.getElementById("cancelUserSourceButton").addEventListener("click", resetUserSourceForm);
   document.getElementById("exportSourcesButton").addEventListener("click", exportUserSources);
@@ -219,6 +228,7 @@ function bindOptionsForm() {
 async function initializeSources() {
   sources = window.StumblrFeeds ? await window.StumblrFeeds.loadSources() : [];
   await loadSettings();
+  await recalculateDiagnostics(true);
 }
 
 async function loadSettings() {
@@ -264,6 +274,7 @@ async function saveSettings(event) {
 
     await chrome.storage.local.set(settings);
     renderSavedState(settings);
+    await recalculateDiagnostics(true);
     setStatus(`Settings saved: ${settings.interests.length} interests, chaos ${settings.chaos}, ${settings.blockedDomains.length} blocked domains.`);
   } catch (error) {
     setStatus("Could not save local settings.");
@@ -279,6 +290,7 @@ async function resetSettings() {
       feedCache: current.feedCache
     });
     await loadSettings();
+    await recalculateDiagnostics(true);
     setStatus("Settings reset. Custom sources were preserved.");
   } catch (error) {
     setStatus("Could not reset local settings.");
@@ -294,6 +306,7 @@ async function refreshFeedsNow() {
     await chrome.storage.local.set({ sourceStates });
     const result = await window.StumblrFeeds.refreshFeeds({ force: true, sources });
     await loadSettings();
+    await recalculateDiagnostics(true);
     setStatus(`Feed refresh complete: ${result.refreshed} refreshed, ${result.failed} failed.`);
   } catch (error) {
     setStatus("Could not refresh feeds.");
@@ -335,6 +348,7 @@ async function importSettings() {
     const settings = normalizeSettings({ ...current, ...parsed });
     await chrome.storage.local.set(settings);
     await loadSettings();
+    await recalculateDiagnostics(true);
     textarea.value = JSON.stringify(settings, null, 2);
     setStatus(`Settings imported: ${settings.interests.length} interests, chaos ${settings.chaos}, ${settings.blockedDomains.length} blocked domains.`);
   } catch (error) {
@@ -574,6 +588,7 @@ async function reloadSourcesAndSettings() {
   const settings = normalizeSettings(await chrome.storage.local.get(DEFAULT_SETTINGS));
   renderSources(settings);
   renderSavedState(settings);
+  await recalculateDiagnostics(true);
 }
 
 async function requestFeedPermission(url) {
@@ -1002,20 +1017,28 @@ function renderSavedState(settings) {
   renderDiagnostics(null);
 }
 
-async function recalculateDiagnostics() {
-  setStatus("Recalculating diagnostics...");
+async function recalculateDiagnostics(silent = false) {
+  if (!silent) {
+    setStatus("Recalculating diagnostics...");
+  }
 
   try {
     const response = await chrome.runtime.sendMessage({ type: "GET_DIAGNOSTICS" });
     if (!response?.ok) {
-      setStatus(response?.message || "Could not recalculate diagnostics.");
+      if (!silent) {
+        setStatus(response?.message || "Could not recalculate diagnostics.");
+      }
       return;
     }
 
     renderDiagnostics(response.diagnostics);
-    setStatus("Diagnostics recalculated.");
+    if (!silent) {
+      setStatus("Diagnostics recalculated.");
+    }
   } catch (error) {
-    setStatus("Could not recalculate diagnostics.");
+    if (!silent) {
+      setStatus("Could not recalculate diagnostics.");
+    }
   }
 }
 
@@ -1048,6 +1071,30 @@ function renderDiagnostics(diagnostics) {
   document.getElementById("diagnosticUserCoverage").textContent = Array.isArray(diagnostics?.userSourceCoverageByTag)
     ? diagnostics.userSourceCoverageByTag.map((item) => `${item.interest}: ${item.count}`).join(", ") || "none"
     : "-";
+  renderInterestCoverage(diagnostics?.candidateCountsByInterest);
+}
+
+function renderInterestCoverage(counts) {
+  const countMap = new Map(Array.isArray(counts)
+    ? counts.map((item) => [item.interest, Number(item.count) || 0])
+    : []);
+
+  for (const badge of document.querySelectorAll("[data-interest-coverage]")) {
+    const count = countMap.get(badge.dataset.interestCoverage);
+    badge.textContent = Number.isFinite(count) ? String(count) : "-";
+    badge.dataset.coverage = !Number.isFinite(count)
+      ? "unknown"
+      : count === 0
+        ? "zero"
+        : count < 5
+          ? "low"
+          : "ok";
+    badge.title = count === 0
+      ? "No enabled candidates. Add custom sources or enable related interests."
+      : count < 5
+        ? "Low coverage. Add custom sources or enable related interests."
+        : `${count} enabled candidates`;
+  }
 }
 
 function valueOrDash(value) {

@@ -101,31 +101,33 @@ Hard filtering means Stumblr will not open unrelated pages just because the sele
    chrome.storage.local.get(["interests", "sourceStates", "blockedDomains", "feedCache", "lastStumble"]).then(console.log)
    ```
 
-## Stumblr keeps showing the same pages
+## Why do I keep seeing repeats?
 
 Stumblr stores normalized visited URL keys and a bounded `recentStumbles` list in `chrome.storage.local`. It should prefer fresh matching URLs and repeat only when the matching pool is exhausted.
 
 1. Open Options and click **Recalculate diagnostics**.
-2. Check total valid candidates, matching candidates, fresh matches, top interests, and zero-candidate interests.
-3. Refresh feeds from Options so RSS/Atom candidates are current.
-4. Enable more interests if the selected interest has a small source pool.
-5. Check blocked domains. Blocking many source domains can exhaust matching candidates quickly.
-6. Confirm **Allow off-topic fallback when no matches exist** is set the way you expect. When disabled, Stumblr will not use unrelated pages just to avoid repeats.
-7. Inspect visited and recent history from the service worker console:
+2. Check the candidate count beside each selected interest. Orange means fewer than five candidates; red means zero.
+3. Check total valid candidates, matching candidates, fresh matches, top interests, and zero-candidate interests.
+4. Remember that hard interest filtering intentionally narrows the pool and chaos does not bypass it.
+5. Check whether RSS feeds are empty, stale, or failed.
+6. Refresh feeds from Options so RSS/Atom candidates are current.
+7. Add custom sources or enable more interests if the selected interest has a small source pool.
+8. Check blocked domains. Blocking many source domains can exhaust matching candidates quickly.
+9. Confirm **Allow off-topic fallback when no matches exist** is set the way you expect. When disabled, Stumblr will not use unrelated pages just to avoid repeats.
+10. Inspect visited and recent history from the service worker console:
 
    ```js
    chrome.storage.local.get(["visitedUrls", "recentStumbles", "recentDomains", "recentSources", "lastStumble"]).then(console.log)
    ```
 
-8. Check `lastStumble.poolStats` for total candidates, matching candidates, fresh matches, and diverse fresh matches.
-9. Run source coverage diagnostics from the repo root:
+11. Check `lastStumble.poolStats` for total candidates, matching candidates, fresh matches, and diverse fresh matches.
+12. Run source coverage diagnostics from the repo root:
 
    ```sh
    node scripts/source-coverage.js
    ```
 
-10. Remember that hard interest filtering intentionally narrows the pool. Stumblr will not use unrelated pages unless off-topic fallback is explicitly enabled.
-11. Clear local extension storage if repeated manual testing intentionally exhausted the pool:
+13. Clear local extension storage if repeated manual testing intentionally exhausted the pool:
 
    ```js
    chrome.storage.local.clear()

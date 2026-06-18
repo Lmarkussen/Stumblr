@@ -646,6 +646,7 @@ async function getDiagnostics() {
       recentStumblesCount: settings.recentStumbles.length,
       recentDomainsCount: settings.recentDomains.length,
       recentSourcesCount: settings.recentSources.length,
+      candidateCountsByInterest: sortedInterests.map(([interest, count]) => ({ interest, count })),
       topInterestsByCandidateCount: sortedInterests.slice(0, 10).map(([interest, count]) => ({ interest, count })),
       zeroCandidateInterests: sortedInterests.filter(([, count]) => count === 0).map(([interest]) => interest),
       lowCoverageInterests: sortedInterests.filter(([, count]) => count > 0 && count < 5).map(([interest, count]) => ({ interest, count })),

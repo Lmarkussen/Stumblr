@@ -3365,6 +3365,251 @@
         "open-source"
       ],
       "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Atomic Red Team",
+      "url": "https://www.atomicredteam.io/",
+      "tags": [
+        "security",
+        "red-team",
+        "blue-team",
+        "incident-response",
+        "open-source"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Library of Congress Blogs",
+      "url": "https://blogs.loc.gov/",
+      "tags": [
+        "history",
+        "books",
+        "art",
+        "music"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Library of Congress Collections Blog",
+      "url": "https://www.loc.gov/blogs/",
+      "tags": [
+        "history",
+        "books",
+        "art",
+        "photography"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Science History Institute Stories",
+      "url": "https://www.sciencehistory.org/stories/",
+      "tags": [
+        "science",
+        "history",
+        "books"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "NASA Blogs",
+      "url": "https://www.nasa.gov/blogs/",
+      "tags": [
+        "science",
+        "space",
+        "history",
+        "news"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Debian Administrator Handbook",
+      "url": "https://www.debian.org/doc/manuals/debian-handbook/",
+      "tags": [
+        "linux",
+        "sysadmin",
+        "open-source",
+        "books"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Google Open Source Blog",
+      "url": "https://opensource.googleblog.com/",
+      "tags": [
+        "open-source",
+        "programming",
+        "security",
+        "ai"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Meta Open Source Engineering",
+      "url": "https://engineering.fb.com/open-source/",
+      "tags": [
+        "open-source",
+        "programming",
+        "ai",
+        "machine-learning"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Microsoft Open Source Blog",
+      "url": "https://opensource.microsoft.com/blog/",
+      "tags": [
+        "open-source",
+        "programming",
+        "linux",
+        "cloud-security"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "GitHub Open Source",
+      "url": "https://github.blog/open-source/",
+      "tags": [
+        "open-source",
+        "programming",
+        "security",
+        "devops"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "url",
+      "name": "Mozilla Research",
+      "url": "https://research.mozilla.org/",
+      "tags": [
+        "open-source",
+        "programming",
+        "privacy",
+        "science"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "rss",
+      "name": "Hackaday RSS",
+      "url": "https://hackaday.com/blog/feed/",
+      "tags": [
+        "electronics",
+        "hardware",
+        "diy",
+        "programming",
+        "radio"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "rss",
+      "name": "Adafruit Blog RSS",
+      "url": "https://blog.adafruit.com/feed/",
+      "tags": [
+        "electronics",
+        "hardware",
+        "diy",
+        "python",
+        "radio"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "rss",
+      "name": "Raspberry Pi News RSS",
+      "url": "https://www.raspberrypi.com/news/feed/",
+      "tags": [
+        "hardware",
+        "electronics",
+        "linux",
+        "diy",
+        "homelab"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "rss",
+      "name": "Internet Archive Blog RSS",
+      "url": "https://blog.archive.org/feed/",
+      "tags": [
+        "retro",
+        "history",
+        "weird-web",
+        "books",
+        "movies"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "rss",
+      "name": "CNCF Blog RSS",
+      "url": "https://www.cncf.io/feed/",
+      "tags": [
+        "kubernetes",
+        "devops",
+        "docker",
+        "open-source"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "rss",
+      "name": "Docker Blog RSS",
+      "url": "https://www.docker.com/feed/",
+      "tags": [
+        "docker",
+        "devops",
+        "sysadmin",
+        "programming"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "rss",
+      "name": "Kubernetes Blog RSS",
+      "url": "https://kubernetes.io/feed.xml",
+      "tags": [
+        "kubernetes",
+        "devops",
+        "sysadmin",
+        "open-source",
+        "cloud-security"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "rss",
+      "name": "Home Assistant Blog Atom",
+      "url": "https://www.home-assistant.io/atom.xml",
+      "tags": [
+        "self-hosting",
+        "homelab",
+        "open-source",
+        "python"
+      ],
+      "enabled": true
+    },
+    {
+      "type": "rss",
+      "name": "Library of Congress Blogs RSS",
+      "url": "https://blogs.loc.gov/feed/",
+      "tags": [
+        "history",
+        "books",
+        "art",
+        "music"
+      ],
+      "enabled": true
     }
   ]
 }

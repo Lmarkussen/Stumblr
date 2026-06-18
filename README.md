@@ -173,6 +173,10 @@ Stumblr combines built-in curated sources from `extension/data/seed-sites.json` 
 
 Both source groups support two source types.
 
+Built-in sources ship with Stumblr and remain static until the extension is updated. RSS/Atom sources refresh over time and add current article-level candidates to the local feed cache. Custom sources remain local and are managed by the user.
+
+More enabled sources generally mean fewer repeats. Narrow interests can still repeat when their matching URL and feed-item pool is small, stale, blocked, or exhausted.
+
 Static URL sources use `"type": "url"` and point directly at a page that can be opened when selected. They work without fetching any remote metadata before stumbling.
 
 RSS/Atom sources use `"type": "rss"` and point at a feed URL. Enabled feeds are fetched from the browser extension, parsed locally with `DOMParser`, and converted into cached item candidates. RSS `<item><link>` and Atom `<entry><link href="...">` links are supported.
@@ -224,6 +228,16 @@ node scripts/validate-source-pack.js path/to/source-pack.json
 ```
 
 Custom sources improve niche discovery and reduce repeats by adding more matching URLs and feed items to narrow interest pools.
+
+## Candidate coverage
+
+Options shows a live candidate count beside every interest. Counts include currently enabled built-in sources, enabled custom sources, and cached RSS/Atom items after invalid and blocked URLs are removed.
+
+- Normal counts use the standard Dracula cyan badge.
+- Fewer than five candidates uses an orange low-coverage badge.
+- Zero candidates uses a red warning badge.
+
+Counts update after feed refreshes, source changes, source imports, and settings changes. They explain discovery depth without automatically enabling related interests.
 
 ## Feed cache
 
