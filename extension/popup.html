@@ -10,17 +10,17 @@
     <main class="panel">
       <header class="header">
         <div>
-          <h1>Stumblr</h1>
-          <p class="subtitle">Local discovery, no accounts.</p>
+          <h1 class="wordmark" aria-label="Stumblr">stumb<span>lr</span><i class="caret" aria-hidden="true"></i></h1>
+          <p class="tagline">local discovery. <em>no accounts</em>. <em>no tracking</em>.</p>
         </div>
       </header>
 
       <section class="action-stack" aria-label="Stumblr actions">
         <button id="stumbleButton" class="primary stumble-button" type="button">Stumble</button>
         <div class="feedback-grid">
-          <button id="likeButton" type="button">Thumbs up</button>
-          <button id="dislikeButton" type="button">Thumbs down</button>
-          <button id="blockButton" type="button">Block this domain</button>
+          <button id="likeButton" type="button">▲ more like this</button>
+          <button id="dislikeButton" type="button">▼ less like this</button>
+          <button id="blockButton" type="button">✕ block this domain</button>
         </div>
       </section>
 
@@ -54,7 +54,7 @@
         <div id="interests" class="tag-list"></div>
       </section>
 
-      <button id="optionsButton" class="link-button" type="button">Options</button>
+      <button id="optionsButton" class="link-button" type="button">options</button>
     </main>
 
     <script src="feed-utils.js"></script>
