@@ -110,6 +110,10 @@ function bindPopupActions() {
   document.getElementById("dislikeButton").addEventListener("click", () => sendAction("RATE_CURRENT_TAB", { value: -1 }));
   document.getElementById("blockButton").addEventListener("click", () => sendAction("BLOCK_CURRENT_DOMAIN"));
   document.getElementById("optionsButton").addEventListener("click", openOptions);
+  document.getElementById("detailsToggle").addEventListener("click", () => {
+    const toggle = document.getElementById("detailsToggle");
+    setDetailsExpanded(toggle.getAttribute("aria-expanded") !== "true");
+  });
 }
 
 async function renderPopupState() {
@@ -247,6 +251,17 @@ function setStatus(message, tone = "info") {
   const status = document.getElementById("status");
   status.textContent = message;
   status.dataset.tone = tone;
+  if (tone === "error") {
+    setDetailsExpanded(true);
+  }
+}
+
+function setDetailsExpanded(expanded) {
+  const toggle = document.getElementById("detailsToggle");
+  toggle.setAttribute("aria-expanded", String(expanded));
+  toggle.setAttribute("aria-label", expanded ? "Show less" : "Show more");
+  toggle.querySelector(".details-toggle-label").textContent = expanded ? "less" : "more";
+  document.getElementById("popupDetails").hidden = !expanded;
 }
 
 function setButtonsDisabled(disabled) {

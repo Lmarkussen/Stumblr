@@ -17,12 +17,18 @@
 
       <section class="action-stack" aria-label="Stumblr actions">
         <button id="stumbleButton" class="primary stumble-button" type="button">Stumble</button>
-        <div class="feedback-grid">
-          <button id="likeButton" type="button">▲ more like this</button>
-          <button id="dislikeButton" type="button">▼ less like this</button>
-          <button id="blockButton" type="button">✕ block this domain</button>
-        </div>
+        <button id="detailsToggle" class="details-toggle" type="button" aria-expanded="false" aria-controls="popupDetails" aria-label="Show more">
+          <span class="details-toggle-label">more</span>
+          <svg class="chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
+        </button>
       </section>
+
+      <div id="popupDetails" class="popup-details" hidden>
+      <div class="feedback-grid">
+        <button id="likeButton" type="button">▲ more like this</button>
+        <button id="dislikeButton" type="button">▼ less like this</button>
+        <button id="blockButton" type="button">✕ block this domain</button>
+      </div>
 
       <p id="status" class="status-message" role="status">Ready to stumble.</p>
 
@@ -55,6 +61,7 @@
       </section>
 
       <button id="optionsButton" class="link-button" type="button">options</button>
+      </div>
     </main>
 
     <script src="feed-utils.js"></script>

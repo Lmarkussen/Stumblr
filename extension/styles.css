@@ -596,3 +596,30 @@ textarea { resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* popup: collapsible details below the Stumble button */
+.action-stack:has(+ .popup-details[hidden]) { margin-bottom: 0; }
+.popup .action-stack { gap: 4px; }
+
+.details-toggle {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 0;
+  border-color: transparent;
+  padding: 6px 12px;
+  color: var(--dim);
+  font-size: 11px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.details-toggle:hover { color: var(--acid); border-color: transparent; }
+.details-toggle .chevron { transition: transform .2s; }
+.details-toggle[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+.details-toggle:not([aria-expanded="true"]) .chevron { animation: nudge 2.4s ease-in-out infinite; }
+@keyframes nudge { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(2px); } 90% { transform: translateY(0); } }
+
+.popup-details { animation: reveal .2s ease-out; }
+.popup-details > .feedback-grid { margin: 6px 14px 12px; }
+@keyframes reveal { from { opacity: 0; transform: translateY(-4px); } }
